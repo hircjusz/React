@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/* dark: utilities work when <html> has the class "dark" */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 1. The real colours, one set per theme */
+:root {
+  --surface: #ffffff;
+  --muted: #f4f4f5;
+  --line: #e4e4e7;
+  --ink: #0a0a0a;
+  --soft: #52525b;
+}
+
+.dark {
+  --surface: #0f0f10;
+  --muted: #1c1c1f;
+  --line: #2e2e33;
+  --ink: #fafafa;
+  --soft: #a1a1aa;
+}
+
+/* 2. Give them names Tailwind can use: bg-surface, text-ink, border-line... */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-brand: #d57455;
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}

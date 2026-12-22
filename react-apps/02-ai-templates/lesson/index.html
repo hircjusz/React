@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build the AI Templates page</title>
+<meta name="claude:search" content="Interactive lesson on building a dashboard page with a sidebar, toolbar and card grid in React and Tailwind CSS. Shows the finished page running, a layout playground where you switch classes off to see what breaks, and a case study with live preview and code for every component. White with an orange header. Also: Tailwind layout tutorial, app shell guide.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..700&family=Geist:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f10);--ink:light-dark(#0a0a0a,#fafafa);--soft:light-dark(#52525b,#a1a1aa);--line:light-dark(#dcdce0,#2e2e33);--mut:light-dark(#f4f4f5,#1c1c1f);--acc:light-dark(#a8432a,#ee9478);--org:#d57455;--mono:"Geist Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:24px}h4{margin:0 0 4px;font-size:16px}
+p{margin:12px 0;max-width:68ch}a{color:var(--acc)}
+code{font:.88em var(--mono);background:var(--mut);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0;padding:16px;background:#18181b;color:#e4e4e7;font:13px/1.65 var(--mono);border-radius:0 0 10px 10px;tab-size:2}
+pre i{font-style:normal;color:#f0a58c}pre b{font-weight:400;color:#93c5fd}pre u{text-decoration:none;color:#8b8b95}
+.scroll{overflow-x:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.hero{background:var(--org);color:#0a0a0a;padding-bottom:0}.hero p{font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg button,.chips button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.hero .seg button{background:transparent;border-color:#0a0a0a}.hero .seg [aria-pressed=true]{background:#0a0a0a;color:#fff}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button{font:14px var(--mono)}
+.chips span{font:14px Geist,sans-serif;color:var(--soft)}.chips [aria-pressed=false]{text-decoration:line-through;color:var(--acc);border-color:var(--acc);border-style:dashed}
+#stage{margin-top:20px;overflow:hidden;border-radius:12px 12px 0 0;border:1px solid #0a0a0a;border-bottom:0;background:#fff;margin-inline:auto}
+#stage iframe{border:0;display:block;transform-origin:0 0}
+.toc{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.toc div{display:flex;gap:4px;padding:0 max(5vw,16px)}.toc a{flex:none;padding:12px;color:var(--ink);text-decoration:none;font-weight:500}.toc a:hover{color:var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.demo{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.box{background:var(--bg);overflow:auto;transform:translate(0)}.box.pad{padding:24px}
+.ctl{border-top:1px solid var(--line);padding:14px;background:var(--mut)}.ctl p{margin:0 0 10px;font-size:14px;color:var(--soft)}
+.ctl .say{margin:12px 0 0;color:var(--ink);min-height:3.2em;font-size:15px}
+.case{padding-block:40px;border-top:1px solid var(--line)}.case h3{margin-bottom:10px}
+.case ul{padding-left:20px;margin:12px 0}.case li{margin:8px 0}
+.try{background:color-mix(in srgb,var(--org) 16%,var(--bg));border-radius:10px;padding:14px 16px;margin-top:16px}
+.file{display:flex;justify-content:space-between;align-items:center;background:#27272a;color:#e4e4e7;border-radius:10px 10px 0 0;padding:4px 6px 4px 16px;font:13px var(--mono)}
+.file button{min-height:44px;padding:0 12px;background:none;border:0;font:14px Geist,sans-serif}
+.code{position:sticky;top:64px}.code pre{max-height:calc(100vh - 130px)}
+table{border-collapse:collapse;width:100%;margin:20px 0}th,td{text-align:start;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.steps{padding-left:22px}.steps li{margin:10px 0;max-width:68ch}
+.mut{background:var(--mut)}.mut code{background:var(--bg)}
+.small{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.code{position:static}.toc{position:static}.code pre{max-height:480px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}}
+@property --tw-translate-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-translate-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-translate-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-divide-x-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-blur {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-brightness {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-contrast {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-grayscale {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-hue-rotate {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-invert {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-opacity {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-saturate {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-sepia {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-drop-shadow {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-drop-shadow-color {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-drop-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-drop-shadow-size {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-content {
+  syntax: "*";
+  inherits: false;
+  initial-value: "";
+}
+@property --tw-scale-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+</style></head><body>
+<header class="band hero"><div class="in">
+<h1>Build the AI Templates page</h1>
+<p>This is the finished page, built with React and Tailwind CSS. It works, so click around. Then learn the layout first, and every component after it.</p>
+<div class="row seg" id="sizes" role="group" aria-label="Screen size"><button data-w="1440" data-h="720" aria-pressed="true">Desktop</button><button data-w="820" data-h="720" aria-pressed="false">Tablet</button><button data-w="390" data-h="680" aria-pressed="false">Phone</button></div>
+<div id="stage"><iframe src="app.html" title="The finished page, running"></iframe></div>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="scroll"><a href="#layout">Layout</a><a href="#screens">Screen sizes</a><a href="#measure">Sizes and colours</a><a href="#sidebar">Sidebar</a><a href="#topbar">Top bar</a><a href="#toolbar">Toolbar</a><a href="#cards">Cards</a><a href="#react">React state</a><a href="#start">Build it yourself</a></div></nav>
+<main>
+<section class="band" id="layout"><div class="in">
+<h2>The layout is four boxes and one rule</h2>
+<p>Do not start with buttons and colours. Look at the page and find the big boxes. There is a <b>row</b> with a sidebar and a right column. The right column is a <b>stack</b> with a top bar, a toolbar and the cards.</p>
+<p>The rule: the page itself never scrolls. Only the cards scroll, and the menu if it gets too long. That is why the toolbar stays in place in your screenshot while the cards slide under it.</p>
+<div class="two" style="margin-top:28px">
+<div class="demo" data-demo="layout"></div>
+<div class="code"><div class="file"><span>The skeleton</span><button data-copy>Copy</button></div><pre>&lt;div className=<i>"flex h-dvh overflow-hidden"</i>&gt;
+
+  &lt;aside className=<i>"flex w-65 shrink-0 flex-col border-r"</i>&gt;
+    &lt;BrandHeader /&gt;                       {<u>/* fixed height */</u>}
+    &lt;nav className=<i>"flex-1 overflow-y-auto"</i>&gt;...&lt;/nav&gt;
+    &lt;SignInLink /&gt;                        {<u>/* fixed height */</u>}
+  &lt;/aside&gt;
+
+  &lt;div className=<i>"flex min-w-0 flex-1 flex-col"</i>&gt;
+    &lt;Topbar /&gt;                            {<u>/* fixed height */</u>}
+    &lt;Toolbar /&gt;                           {<u>/* fixed height */</u>}
+    &lt;main className=<i>"flex-1 overflow-y-auto p-4 lg:p-7"</i>&gt;
+      &lt;CardGrid /&gt;
+    &lt;/main&gt;
+  &lt;/div&gt;
+
+&lt;/div&gt;</pre></div>
+</div>
+<p style="margin-top:28px">Flexbox does all of this. You need four ideas, and you can switch each one off above:</p>
+<ul>
+<li><b>Direction.</b> <code>flex</code> is a row. <code>flex flex-col</code> is a column.</li>
+<li><b>Who grows.</b> A fixed part has a size, such as <code>w-65</code> or <code>h-16</code>. The part with <code>flex-1</code> gets the rest.</li>
+<li><b>Who may shrink.</b> <code>shrink-0</code> says never. <code>min-w-0</code> says yes, even smaller than the content.</li>
+<li><b>Who scrolls.</b> Lock the outer box with <code>h-dvh overflow-hidden</code>, then give <code>overflow-y-auto</code> to one inner box.</li>
+</ul>
+<p><code>h-dvh</code> is the height of the visible screen. It is better than <code>h-screen</code> on phones, where the browser’s address bar appears and disappears.</p>
+</div></section>
+<section class="band mut" id="screens"><div class="in">
+<h2>Write the phone version first</h2>
+<p>A class without a prefix works on every screen. A prefix means “from this width and up”, so <code>p-4 lg:p-7</code> is small padding everywhere and bigger padding from 1024 px. Switch the page at the top to Tablet and Phone to see these changes.</p>
+<table class="stack"><thead><tr><th>From width</th><th>Sidebar</th><th>Toolbar</th><th>Cards</th></tr></thead><tbody>
+<tr><td data-l="From width">0 (phone)</td><td data-l="Sidebar">Slides over the page</td><td data-l="Toolbar">Search has its own row</td><td data-l="Cards">1 column</td></tr>
+<tr><td data-l="From width"><code>sm</code> 640 px</td><td data-l="Sidebar">Slides over the page</td><td data-l="Toolbar">Search shares its row</td><td data-l="Cards">1 column, more padding</td></tr>
+<tr><td data-l="From width"><code>lg</code> 1024 px</td><td data-l="Sidebar">Normal column</td><td data-l="Toolbar">Wraps only if it must</td><td data-l="Cards">1 column</td></tr>
+<tr><td data-l="From width"><code>xl</code> 1280 px</td><td data-l="Sidebar">Normal column</td><td data-l="Toolbar">Wraps only if it must</td><td data-l="Cards">2 columns</td></tr>
+</tbody></table></div></section>
+<section class="band" id="measure"><div class="in">
+<h2>Read sizes from the screenshot, then name your colours</h2>
+<div class="two" style="margin-top:20px"><div>
+<p>In Tailwind, one step is 4 px, so <code>p-6</code> is 24 px. Measure a part of the screenshot, find the real size, and divide by 4.</p>
+<p>Your image is 1899 px wide. I think your screen was set to 125%, because dividing by 1.25 gives round numbers:</p>
+<table><thead><tr><th>Part</th><th>Image</th><th>÷ 1.25</th><th>Class</th></tr></thead><tbody>
+<tr><td>Sidebar width</td><td>326</td><td>261</td><td><code>w-65</code></td></tr>
+<tr><td>Gap between cards</td><td>30</td><td>24</td><td><code>gap-6</code></td></tr>
+<tr><td>Card padding</td><td>30</td><td>24</td><td><code>p-6</code></td></tr>
+<tr><td>Card icon box</td><td>60</td><td>48</td><td><code>size-12</code></td></tr>
+<tr><td>Toolbar controls</td><td>62</td><td>50</td><td><code>h-12</code></td></tr></tbody></table>
+<p>Take the nearest step. One or two pixels do not matter, but using the same steps everywhere does.</p>
+</div><div class="code"><div class="file"><span>src/index.css</span><button data-copy>Copy</button></div><pre>@<b>import</b> <i>"tailwindcss"</i>;
+
+<u>/* dark: utilities work when &lt;html&gt; has the class "dark" */</u>
+@custom-variant dark (&amp;:where(.dark, .dark *));
+
+<u>/* 1. The real colours, one set per theme */</u>
+:root {
+  --surface: #ffffff;
+  --muted: #f4f4f5;
+  --line: #e4e4e7;
+  --ink: #0a0a0a;
+  --soft: #52525b;
+}
+
+.dark {
+  --surface: #0f0f10;
+  --muted: #1c1c1f;
+  --line: #2e2e33;
+  --ink: #fafafa;
+  --soft: #a1a1aa;
+}
+
+<u>/* 2. Give them names Tailwind can use: bg-surface, text-ink, border-line... */</u>
+@theme inline {
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-brand: #d57455;
+
+  --font-sans: <i>"Geist"</i>, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: <i>"Geist Mono"</i>, ui-monospace, monospace;
+}</pre></div></div>
+<p>The page has very few colours: white, one grey background, one line colour, two text colours and one orange. Name them by <b>job</b>, not by look. Then the dark theme is five new values, and no component has to change for them.</p>
+</div></section>
+<section class="band" id="sidebar"><div class="in"><h2>Sidebar</h2><p>Four small parts, then the box that holds them.</p><article class="case" id="BrandHeader"><h3>Brand header</h3><div class="two"><div><p>A row with three things: logo, name, button. The button sits at the far right.</p><div class="demo" data-demo="BrandHeader"></div><ul><li><code>flex items-center gap-3</code> is the pattern you will use most: a row, centred vertically, with equal gaps.</li><li><code>ml-auto</code> takes all the free space on the left of the button, so the button moves to the right edge.</li><li><code>grid place-items-center</code> is the shortest way to centre an icon in a square.</li></ul><p><b>In React:</b> <code>onClose</code> is a function passed in as a prop. The button does not know what closing means. It only reports the click.</p><p class="try"><b>Your turn:</b> Add a small “beta” label after the name. The close button should stay at the right.</p></div><div class="code"><div class="file"><span>BrandHeader.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { ChevronsLeft, LayoutGrid } <b>from</b> <i>'lucide-react'</i>
+
+<b>export</b> <b>default</b> <b>function</b> BrandHeader({ onClose }) {
+  <b>return</b> (
+    &lt;div className=<i>"flex h-18 shrink-0 items-center gap-3 border-b border-line px-4"</i>&gt;
+      &lt;span className=<i>"grid size-10 place-items-center rounded-lg border border-line bg-muted"</i>&gt;
+        &lt;LayoutGrid className=<i>"size-5"</i> /&gt;
+      &lt;/span&gt;
+      &lt;span className=<i>"font-semibold"</i>&gt;AI Templates&lt;/span&gt;
+      &lt;button
+        type=<i>"button"</i>
+        onClick={onClose}
+        aria-label=<i>"Close sidebar"</i>
+        className=<i>"ml-auto grid size-9 place-items-center rounded-md text-soft hover:bg-muted"</i>
+      &gt;
+        &lt;ChevronsLeft className=<i>"size-5"</i> /&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  )
+}</pre></div></div></article><article class="case" id="NavSection"><h3>Menu section</h3><div class="two"><div><p>A small grey heading, then a list. A line separates one section from the next.</p><div class="demo" data-demo="NavSection"></div><ul><li><code>not-first:border-t</code> draws the line on every section except the first, so you never write a special case.</li><li><code>space-y-1</code> puts a small gap between list items.</li><li>Write “Workplace” in the code and let <code>uppercase</code> change how it looks.</li></ul><p><b>In React:</b> <code>children</code> is whatever you put between the opening and closing tags. The section draws the frame and does not care what is inside.</p><p class="try"><b>Your turn:</b> Add a third section called “Help” with one item.</p></div><div class="code"><div class="file"><span>NavSection.jsx</span><button data-copy>Copy</button></div><pre><b>export</b> <b>default</b> <b>function</b> NavSection({ title, children }) {
+  <b>return</b> (
+    &lt;section className=<i>"border-line py-5 not-first:border-t"</i>&gt;
+      &lt;h2 className=<i>"mb-3 px-3 font-mono text-sm font-semibold tracking-wider text-soft uppercase"</i>&gt;
+        {title}
+      &lt;/h2&gt;
+      &lt;ul className=<i>"space-y-1"</i>&gt;{children}&lt;/ul&gt;
+    &lt;/section&gt;
+  )
+}</pre></div></div></article><article class="case" id="NavItem"><h3>Menu item</h3><div class="two"><div><p>Icon, label, and a count at the right. The active item also has a border, a grey background and an orange stripe.</p><div class="demo" data-demo="NavItem"></div><ul><li>The stripe is not an extra element. <code>before:</code> draws it with CSS.</li><li><code>relative</code> on the button and <code>absolute</code> on the stripe work as a pair: the stripe is placed inside the nearest <code>relative</code> parent.</li><li>Normal items have a <code>border-transparent</code>. Without it, an item would grow by 2 px when it becomes active.</li></ul><p><b>In React:</b> One component, two looks. The <code>active</code> prop picks the class string. The count is shown only when it exists.</p><p class="try"><b>Your turn:</b> Move the stripe to the right side. You need to change two classes.</p></div><div class="code"><div class="file"><span>NavItem.jsx</span><button data-copy>Copy</button></div><pre><b>export</b> <b>default</b> <b>function</b> NavItem({ icon: Icon, label, count, active, onClick }) {
+  <b>const</b> look = active
+    ? <i>'border-brand/50 bg-muted font-semibold before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r before:bg-brand'</i>
+    : <i>'border-transparent hover:bg-muted'</i>
+
+  <b>return</b> (
+    &lt;li&gt;
+      &lt;button
+        type=<i>"button"</i>
+        onClick={onClick}
+        aria-current={active ? <i>'page'</i> : undefined}
+        className={<i>`relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono ${look}`</i>}
+      &gt;
+        &lt;Icon className={<i>`size-5 shrink-0 ${active ? 'text-brand' : 'text-soft'}`</i>} /&gt;
+        &lt;span className=<i>"truncate"</i>&gt;{label}&lt;/span&gt;
+        {count !== undefined &amp;&amp; (
+          &lt;span className=<i>"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft"</i>&gt;
+            {count}
+          &lt;/span&gt;
+        )}
+      &lt;/button&gt;
+    &lt;/li&gt;
+  )
+}</pre></div></div></article><article class="case" id="SignInLink"><h3>Sign in link</h3><div class="two"><div><p>An icon and a text, with a line above. It always stays at the bottom.</p><div class="demo" data-demo="SignInLink"></div><ul><li>Nothing here says “bottom”. It is there because the menu above it has <code>flex-1</code> and takes the free height.</li><li><code>shrink-0</code> is a safety belt: the row keeps its height even when space is tight.</li></ul><p><b>In React:</b> It has no props and no state. A component can be that simple.</p><p class="try"><b>Your turn:</b> Show a round avatar and a name when a <code>user</code> prop is given.</p></div><div class="code"><div class="file"><span>SignInLink.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { User } <b>from</b> <i>'lucide-react'</i>
+
+<b>export</b> <b>default</b> <b>function</b> SignInLink() {
+  <b>return</b> (
+    &lt;a
+      href=<i>"#signin"</i>
+      className=<i>"flex h-16 shrink-0 items-center gap-3 border-t border-line px-6 text-soft hover:text-ink"</i>
+    &gt;
+      &lt;User className=<i>"size-5"</i> /&gt;
+      Sign In
+    &lt;/a&gt;
+  )
+}</pre></div></div></article><article class="case" id="Sidebar"><h3>The whole sidebar</h3><div class="two"><div><p>A column: header, menu, link. Only the menu scrolls. On a phone it slides over the page.</p><div class="demo" data-demo="Sidebar"></div><ul><li>Two layouts in one element: <code>fixed</code> on small screens, so it floats above the page, and <code>lg:static</code> on large ones, so it is a normal column again.</li><li><code>-translate-x-full</code> moves it left by its own width, which hides it. <code>transition-transform</code> makes it slide on a phone.</li><li><code>invisible</code> matters too. Without it, the Tab key would still reach links nobody can see.</li></ul><p><b>In React:</b> <code>navItems.map(...)</code> turns data into menu items. Each needs a stable <code>key</code> so React can follow it between renders.</p><p class="try"><b>Your turn:</b> Add a “Plugins” item. You should only need to change <code>data.js</code>.</p></div><div class="code"><div class="file"><span>Sidebar.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { Folder } <b>from</b> <i>'lucide-react'</i>
+<b>import</b> { navItems } <b>from</b> <i>'../data'</i>
+<b>import</b> BrandHeader <b>from</b> <i>'./BrandHeader'</i>
+<b>import</b> NavItem <b>from</b> <i>'./NavItem'</i>
+<b>import</b> NavSection <b>from</b> <i>'./NavSection'</i>
+<b>import</b> SignInLink <b>from</b> <i>'./SignInLink'</i>
+
+<b>export</b> <b>default</b> <b>function</b> Sidebar({ open, active, onSelect, onClose }) {
+  <b>return</b> (
+    &lt;&gt;
+      {open &amp;&amp; (
+        &lt;div onClick={onClose} className=<i>"fixed inset-0 z-10 bg-black/40 lg:hidden"</i> /&gt;
+      )}
+      &lt;aside
+        className={<i>`fixed inset-y-0 left-0 z-20 flex w-65 shrink-0 flex-col border-r border-line bg-surface transition-transform lg:static ${
+          open ? '' : 'invisible -translate-x-full lg:hidden'
+        }`</i>}
+      &gt;
+        &lt;BrandHeader onClose={onClose} /&gt;
+        &lt;nav className=<i>"flex-1 overflow-y-auto px-3"</i>&gt;
+          &lt;NavSection title=<i>"Workplace"</i>&gt;
+            &lt;NavItem
+              icon={Folder}
+              label=<i>"My Components"</i>
+              active={active === <i>'mine'</i>}
+              onClick={() =&gt; onSelect(<i>'mine'</i>)}
+            /&gt;
+          &lt;/NavSection&gt;
+          &lt;NavSection title=<i>"Browse"</i>&gt;
+            {navItems.map((item) =&gt; (
+              &lt;NavItem
+                key={item.id}
+                icon={item.icon}
+                label={item.label}
+                count={item.count}
+                active={active === item.id}
+                onClick={() =&gt; onSelect(item.id)}
+              /&gt;
+            ))}
+          &lt;/NavSection&gt;
+        &lt;/nav&gt;
+        &lt;SignInLink /&gt;
+      &lt;/aside&gt;
+    &lt;/&gt;
+  )
+}</pre></div></div></article></div></section><section class="band mut" id="topbar"><div class="in"><h2>Top bar</h2><p>Three controls, then the row that lines them up.</p><article class="case" id="CommandSearch"><h3>Command search</h3><div class="two"><div><p>It looks like a text field, but it is a button. A click, or ⌘K, moves you to the real search field.</p><div class="demo" data-demo="CommandSearch"></div><ul><li><code>truncate</code> cuts long text with three dots, so the row stays on one line.</li><li><code>shrink-0</code> protects the ⌘K hint. The text gives up space first.</li><li><code>w-full max-w-lg</code> means: fill the space, but stop at 512 px.</li></ul><p><b>In React:</b> The shortcut lives in <code>App.jsx</code>, in a <code>useEffect</code> that listens to the keyboard and removes the listener when it is done.</p><p class="try"><b>Your turn:</b> Show “Ctrl K” in place of “⌘ K” for people on Windows.</p></div><div class="code"><div class="file"><span>CommandSearch.jsx</span><button data-copy>Copy</button></div><pre><b>export</b> <b>default</b> <b>function</b> CommandSearch({ onClick }) {
+  <b>return</b> (
+    &lt;button
+      type=<i>"button"</i>
+      onClick={onClick}
+      className=<i>"flex h-12 w-full max-w-lg min-w-0 items-center gap-3 rounded-md border border-line px-4 font-mono text-soft hover:bg-muted"</i>
+    &gt;
+      &lt;span className=<i>"font-bold text-brand"</i>&gt;&amp;gt;&lt;/span&gt;
+      &lt;span className=<i>"truncate"</i>&gt;Search components...&lt;/span&gt;
+      &lt;kbd className=<i>"ml-auto shrink-0 rounded border border-line bg-muted px-2 py-0.5 text-sm"</i>&gt;
+        ⌘ K
+      &lt;/kbd&gt;
+    &lt;/button&gt;
+  )
+}</pre></div></div></article><article class="case" id="GithubButton"><h3>GitHub button</h3><div class="two"><div><p>One link with two parts and a thin line between them.</p><div class="demo" data-demo="GithubButton"></div><ul><li><code>divide-x</code> puts a line between children. You do not add a border to either part.</li><li><code>hidden sm:inline</code> reads as: hide it on phones, show it from 640 px up.</li><li><code>fill-current</code> fills the icon with the text colour.</li></ul><p><b>In React:</b> The star count is a prop. A real app would fetch the number and pass it in.</p><p class="try"><b>Your turn:</b> Make the star turn orange when the mouse is anywhere over the button. Look up <code>group</code> and <code>group-hover</code>.</p></div><div class="code"><div class="file"><span>GithubButton.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { Star } <b>from</b> <i>'lucide-react'</i>
+
+<b>export</b> <b>default</b> <b>function</b> GithubButton({ stars }) {
+  <b>return</b> (
+    &lt;a
+      href=<i>"https://github.com"</i>
+      target=<i>"_blank"</i>
+      rel=<i>"noreferrer"</i>
+      className=<i>"flex h-11 shrink-0 items-center divide-line rounded-md border border-line font-mono font-semibold text-soft hover:bg-muted sm:divide-x"</i>
+    &gt;
+      &lt;span className=<i>"flex items-center gap-2 px-3"</i>&gt;
+        &lt;GithubMark /&gt;
+        &lt;span className=<i>"hidden sm:inline"</i>&gt;GitHub&lt;/span&gt;
+      &lt;/span&gt;
+      &lt;span className=<i>"hidden items-center gap-1 px-3 sm:flex"</i>&gt;
+        &lt;Star className=<i>"size-4 fill-current"</i> /&gt;
+        {stars}
+      &lt;/span&gt;
+    &lt;/a&gt;
+  )
+}
+
+<b>function</b> GithubMark() {
+  <b>return</b> (
+    &lt;svg viewBox=<i>"0 0 16 16"</i> className=<i>"size-5 fill-current"</i> role=<i>"img"</i> aria-label=<i>"GitHub"</i>&gt;
+      &lt;path d=<i>"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"</i> /&gt;
+    &lt;/svg&gt;
+  )
+}</pre></div></div></article><article class="case" id="ThemeToggle"><h3>Theme button</h3><div class="two"><div><p>A square button with a sun or a moon.</p><div class="demo" data-demo="ThemeToggle"></div><ul><li>Colours have names by purpose, such as <code>bg-surface</code> and <code>text-ink</code>. The dark theme changes the values behind the names, so components stay the same.</li><li><code>size-11</code> is 44 px, a comfortable size for a finger.</li></ul><p><b>In React:</b> A component name can sit in a variable: <code>const Icon = dark ? Moon : Sun</code>. It must start with a capital letter.</p><p class="try"><b>Your turn:</b> Remember the choice after a reload, with <code>localStorage</code>.</p></div><div class="code"><div class="file"><span>ThemeToggle.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { Moon, Sun } <b>from</b> <i>'lucide-react'</i>
+
+<b>export</b> <b>default</b> <b>function</b> ThemeToggle({ dark, onToggle }) {
+  <b>const</b> Icon = dark ? Moon : Sun
+
+  <b>return</b> (
+    &lt;button
+      type=<i>"button"</i>
+      onClick={onToggle}
+      aria-label={dark ? <i>'Use light theme'</i> : <i>'Use dark theme'</i>}
+      className=<i>"grid size-11 shrink-0 place-items-center rounded-md hover:bg-muted"</i>
+    &gt;
+      &lt;Icon className=<i>"size-6"</i> /&gt;
+    &lt;/button&gt;
+  )
+}</pre></div></div></article><article class="case" id="Topbar"><h3>The whole top bar</h3><div class="two"><div><p>A row with the search on the left and a group of two buttons on the right.</p><div class="demo" data-demo="Topbar"></div><ul><li>The two buttons have their own wrapper. <code>ml-auto</code> on that wrapper moves both of them.</li><li><code>px-4 lg:px-7</code> gives less padding on phones and more on desktops.</li></ul><p><b>In React:</b> The top bar has no state. It passes props down and reports clicks up.</p><p class="try"><b>Your turn:</b> Add a notification bell between the two buttons on the right.</p></div><div class="code"><div class="file"><span>Topbar.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { Menu } <b>from</b> <i>'lucide-react'</i>
+<b>import</b> CommandSearch <b>from</b> <i>'./CommandSearch'</i>
+<b>import</b> GithubButton <b>from</b> <i>'./GithubButton'</i>
+<b>import</b> ThemeToggle <b>from</b> <i>'./ThemeToggle'</i>
+
+<b>export</b> <b>default</b> <b>function</b> Topbar({ sidebarOpen, onOpenSidebar, onSearch, dark, onToggleTheme }) {
+  <b>return</b> (
+    &lt;header className=<i>"flex h-16 shrink-0 items-center gap-3 border-b border-line px-4 lg:px-7"</i>&gt;
+      {!sidebarOpen &amp;&amp; (
+        &lt;button
+          type=<i>"button"</i>
+          onClick={onOpenSidebar}
+          aria-label=<i>"Open sidebar"</i>
+          className=<i>"grid size-11 shrink-0 place-items-center rounded-md hover:bg-muted"</i>
+        &gt;
+          &lt;Menu className=<i>"size-6"</i> /&gt;
+        &lt;/button&gt;
+      )}
+      &lt;CommandSearch onClick={onSearch} /&gt;
+      &lt;div className=<i>"ml-auto flex items-center gap-2"</i>&gt;
+        &lt;GithubButton stars=<i>"35.2k"</i> /&gt;
+        &lt;ThemeToggle dark={dark} onToggle={onToggleTheme} /&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+  )
+}</pre></div></div></article></div></section><section class="band" id="toolbar"><div class="in"><h2>Toolbar</h2><p>The form controls. They change the state, and the state changes the cards.</p><article class="case" id="SearchInput"><h3>Search field</h3><div class="two"><div><p>A text field with an icon inside. HTML cannot put an icon in an input, so the icon lies on top of it.</p><div class="demo" data-demo="SearchInput"></div><ul><li>The wrapper is <code>relative</code> and the icon is <code>absolute</code>. <code>pl-12</code> leaves room for the icon.</li><li><code>top-1/2 -translate-y-1/2</code> centres it: down by half of the parent, then up by half of the icon.</li><li><code>pointer-events-none</code> lets a click pass through the icon to the field.</li></ul><p><b>In React:</b> This is a controlled input. React owns the value, and every key press goes state → <code>value</code> → screen.</p><p class="try"><b>Your turn:</b> Add a “clear” button at the right that appears only when there is text.</p></div><div class="code"><div class="file"><span>SearchInput.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { Search } <b>from</b> <i>'lucide-react'</i>
+
+<b>export</b> <b>default</b> <b>function</b> SearchInput({ value, onChange, inputRef }) {
+  <b>return</b> (
+    &lt;label className=<i>"relative block min-w-full flex-1 sm:min-w-60"</i>&gt;
+      &lt;span className=<i>"sr-only"</i>&gt;Search components&lt;/span&gt;
+      &lt;Search className=<i>"pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-soft"</i> /&gt;
+      &lt;input
+        ref={inputRef}
+        type=<i>"search"</i>
+        value={value}
+        onChange={(event) =&gt; onChange(event.target.value)}
+        placeholder=<i>"Search components..."</i>
+        className=<i>"h-12 w-full rounded-lg border border-line bg-muted pr-4 pl-12 outline-none placeholder:text-soft focus:border-brand focus:ring-3 focus:ring-brand/25"</i>
+      /&gt;
+    &lt;/label&gt;
+  )
+}</pre></div></div></article><article class="case" id="Select"><h3>Dropdown</h3><div class="two"><div><p>The same trick as the search field, with the icon at the right.</p><div class="demo" data-demo="Select"></div><ul><li><code>appearance-none</code> removes the browser’s own arrow, so you can draw yours.</li><li>It is still a real <code>&lt;select&gt;</code>. Keyboard and phone support come for free.</li></ul><p><b>In React:</b> Category and Sort by are the same component with different <code>options</code>. When you want to copy and paste a component, add a prop instead.</p><p class="try"><b>Your turn:</b> Use it a third time, for “Items per page”.</p></div><div class="code"><div class="file"><span>Select.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { ChevronDown } <b>from</b> <i>'lucide-react'</i>
+
+<b>export</b> <b>default</b> <b>function</b> Select({ label, value, options, onChange, className = <i>''</i> }) {
+  <b>return</b> (
+    &lt;div className={<i>`relative ${className}`</i>}&gt;
+      &lt;select
+        aria-label={label}
+        value={value}
+        onChange={(event) =&gt; onChange(event.target.value)}
+        className=<i>"h-12 w-full appearance-none rounded-lg border border-line bg-muted pr-10 pl-4 font-mono outline-none focus:border-brand focus:ring-3 focus:ring-brand/25"</i>
+      &gt;
+        {options.map((option) =&gt; (
+          &lt;option key={option}&gt;{option}&lt;/option&gt;
+        ))}
+      &lt;/select&gt;
+      &lt;ChevronDown className=<i>"pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-soft"</i> /&gt;
+    &lt;/div&gt;
+  )
+}</pre></div></div></article><article class="case" id="FiltersButton"><h3>Filters button</h3><div class="two"><div><p>The only button with a solid colour, so your eye finds it first. The dot says that a filter is on.</p><div class="demo" data-demo="FiltersButton"></div><ul><li>The orange is a theme colour, <code>--color-brand</code>. That one line creates <code>bg-brand</code>, <code>text-brand</code> and <code>border-brand</code>.</li><li><code>hover:</code> and <code>active:</code> are states you get without any JavaScript.</li><li>White on this orange has a contrast of about 3.3 to 1. The usual target for text this size is 4.5, so a darker orange would be easier to read.</li></ul><p><b>In React:</b> <code>{hasFilters &amp;&amp; &lt;span /&gt;}</code> shows the dot only when the value is true.</p><p class="try"><b>Your turn:</b> Replace the dot with the number of active filters.</p></div><div class="code"><div class="file"><span>FiltersButton.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { SlidersVertical } <b>from</b> <i>'lucide-react'</i>
+
+<b>export</b> <b>default</b> <b>function</b> FiltersButton({ open, hasFilters, onClick }) {
+  <b>return</b> (
+    &lt;button
+      type=<i>"button"</i>
+      onClick={onClick}
+      aria-expanded={open}
+      className=<i>"flex h-12 items-center gap-2 rounded-md bg-brand px-4 font-mono font-semibold text-white transition hover:brightness-95 active:scale-95"</i>
+    &gt;
+      &lt;SlidersVertical className=<i>"size-4"</i> /&gt;
+      Filters
+      {hasFilters &amp;&amp; &lt;span className=<i>"size-2 rounded-full bg-white/80"</i> /&gt;}
+    &lt;/button&gt;
+  )
+}</pre></div></div></article><article class="case" id="ViewToggle"><h3>Grid or list switch</h3><div class="two"><div><p>Two buttons in one grey box. The selected one looks raised.</p><div class="demo" data-demo="ViewToggle"></div><ul><li>The box has <code>p-1</code>, so the selected button floats inside it with an even edge.</li><li>The outer corner is <code>rounded-lg</code> and the inner one <code>rounded-md</code>. An inner corner looks right when it is a bit smaller.</li></ul><p><b>In React:</b> The switch stores one value, <code>'grid'</code> or <code>'list'</code>. Two booleans could both be true, and one value cannot.</p><p class="try"><b>Your turn:</b> Add a third view called “compact”. The <code>views</code> array is the place to start.</p></div><div class="code"><div class="file"><span>ViewToggle.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { LayoutGrid, Menu } <b>from</b> <i>'lucide-react'</i>
+
+<b>const</b> views = [
+  { id: <i>'grid'</i>, label: <i>'Grid view'</i>, icon: LayoutGrid },
+  { id: <i>'list'</i>, label: <i>'List view'</i>, icon: Menu },
+]
+
+<b>export</b> <b>default</b> <b>function</b> ViewToggle({ value, onChange }) {
+  <b>return</b> (
+    &lt;div className=<i>"flex h-12 gap-1 rounded-lg border border-line bg-muted p-1"</i>&gt;
+      {views.map(({ id, label, icon: Icon }) =&gt; (
+        &lt;button
+          key={id}
+          type=<i>"button"</i>
+          onClick={() =&gt; onChange(id)}
+          aria-label={label}
+          aria-pressed={value === id}
+          className={<i>`grid w-10 place-items-center rounded-md ${
+            value === id ? 'bg-line shadow-sm' : 'text-soft hover:text-ink'
+          }`</i>}
+        &gt;
+          &lt;Icon className=<i>"size-5"</i> /&gt;
+        &lt;/button&gt;
+      ))}
+    &lt;/div&gt;
+  )
+}</pre></div></div></article><article class="case" id="Toolbar"><h3>The whole toolbar</h3><div class="two"><div><p>One row on a desktop and several rows on a phone.</p><div class="demo" data-demo="Toolbar"></div><ul><li><code>flex-wrap</code> lets items move to the next line when there is no room.</li><li>The search field is the only flexible one: <code>flex-1</code> lets it grow, and <code>sm:min-w-60</code> stops it from getting too small.</li></ul><p><b>In React:</b> The toolbar keeps one piece of state itself: is the filter panel open? No other component needs to know, so it stays here.</p><p class="try"><b>Your turn:</b> Add a “Reset” button that appears only when a filter is on.</p></div><div class="code"><div class="file"><span>Toolbar.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { useState } <b>from</b> <i>'react'</i>
+<b>import</b> { categories, sortOptions } <b>from</b> <i>'../data'</i>
+<b>import</b> FiltersButton <b>from</b> <i>'./FiltersButton'</i>
+<b>import</b> SearchInput <b>from</b> <i>'./SearchInput'</i>
+<b>import</b> Select <b>from</b> <i>'./Select'</i>
+<b>import</b> ViewToggle <b>from</b> <i>'./ViewToggle'</i>
+
+<u>// `filters` holds every value; `onChange` receives only the part that changed.</u>
+<b>export</b> <b>default</b> <b>function</b> Toolbar({ filters, onChange, searchRef }) {
+  <b>const</b> [open, setOpen] = useState(false)
+
+  <b>return</b> (
+    &lt;div className=<i>"shrink-0 border-b border-line px-4 py-4 lg:px-7"</i>&gt;
+      &lt;div className=<i>"flex flex-wrap items-center gap-3"</i>&gt;
+        &lt;SearchInput
+          inputRef={searchRef}
+          value={filters.query}
+          onChange={(query) =&gt; onChange({ query })}
+        /&gt;
+        &lt;Select
+          label=<i>"Category"</i>
+          className=<i>"w-48 max-sm:flex-1 max-sm:basis-40"</i>
+          value={filters.category}
+          options={categories}
+          onChange={(category) =&gt; onChange({ category })}
+        /&gt;
+        &lt;FiltersButton
+          open={open}
+          hasFilters={filters.scannedOnly}
+          onClick={() =&gt; setOpen(!open)}
+        /&gt;
+        &lt;ViewToggle value={filters.view} onChange={(view) =&gt; onChange({ view })} /&gt;
+        &lt;div className=<i>"flex items-center gap-3"</i>&gt;
+          &lt;span className=<i>"hidden text-sm text-soft sm:inline"</i>&gt;Sort by&lt;/span&gt;
+          &lt;Select
+            label=<i>"Sort by"</i>
+            className=<i>"w-44"</i>
+            value={filters.sort}
+            options={sortOptions}
+            onChange={(sort) =&gt; onChange({ sort })}
+          /&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      {open &amp;&amp; (
+        &lt;label className=<i>"mt-4 flex items-center gap-3"</i>&gt;
+          &lt;input
+            type=<i>"checkbox"</i>
+            checked={filters.scannedOnly}
+            onChange={(event) =&gt; onChange({ scannedOnly: event.target.checked })}
+            className=<i>"size-5 accent-brand"</i>
+          /&gt;
+          Only show scanned components
+        &lt;/label&gt;
+      )}
+    &lt;/div&gt;
+  )
+}</pre></div></div></article></div></section><section class="band mut" id="cards"><div class="in"><h2>Cards</h2><p>The content itself. This is the best place to practise.</p><article class="case" id="Badge"><h3>Badge</h3><div class="two"><div><p>A small box around a short text, sometimes with an icon. The page has three kinds.</p><div class="demo" data-demo="Badge"></div><ul><li>Classes shared by all badges are written once. Each variant adds only its own colours and corners.</li><li>Write class names in full. Tailwind reads your files as plain text, so <code>bg-${color}-50</code> would not work.</li></ul><p><b>In React:</b> The <code>variant</code> prop is a key in the <code>styles</code> object. <code>variant = 'neutral'</code> sets the default.</p><p class="try"><b>Your turn:</b> Add a red “deprecated” variant.</p></div><div class="code"><div class="file"><span>Badge.jsx</span><button data-copy>Copy</button></div><pre><b>const</b> styles = {
+  neutral: <i>'rounded border-line bg-muted text-soft'</i>,
+  success:
+    <i>'rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400'</i>,
+}
+
+<b>export</b> <b>default</b> <b>function</b> Badge({ variant = <i>'neutral'</i>, icon: Icon, iconClass = <i>''</i>, children }) {
+  <b>return</b> (
+    &lt;span
+      className={<i>`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold ${styles[variant]}`</i>}
+    &gt;
+      {Icon &amp;&amp; &lt;Icon className={<i>`size-3.5 shrink-0 ${iconClass}`</i>} /&gt;}
+      {children}
+    &lt;/span&gt;
+  )
+}</pre></div></div></article><article class="case" id="ComponentCard"><h3>Card</h3><div class="two"><div><p>Two columns: a fixed icon and flexible text. The text column stacks a title, a description and badges.</p><div class="demo" data-demo="ComponentCard"></div><ul><li><code>shrink-0</code> on the icon and <code>min-w-0</code> on the text: one never shrinks, the other always may. Remember this pair.</li><li><code>line-clamp-2</code> cuts the description after two lines, so the cards have a similar height.</li><li><code>flex-wrap gap-2.5</code> on the badges handles any number of them.</li></ul><p><b>In React:</b> The card gets plain values and draws them. It works for any item because it knows nothing about where the data comes from.</p><p class="try"><b>Your turn:</b> Add a “Copy” button in the top right corner of the card.</p></div><div class="code"><div class="file"><span>ComponentCard.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { ArrowDown, Layers, ShieldCheck } <b>from</b> <i>'lucide-react'</i>
+<b>import</b> Badge <b>from</b> <i>'./Badge'</i>
+
+<b>export</b> <b>default</b> <b>function</b> ComponentCard({ name, description, category, downloads, scanned }) {
+  <b>return</b> (
+    &lt;article className=<i>"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6"</i>&gt;
+      &lt;span className=<i>"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950"</i>&gt;
+        &lt;Layers className=<i>"size-6"</i> /&gt;
+      &lt;/span&gt;
+      &lt;div className=<i>"min-w-0"</i>&gt;
+        &lt;h3 className=<i>"truncate font-mono text-lg font-semibold"</i>&gt;{name}&lt;/h3&gt;
+        &lt;p className=<i>"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft"</i>&gt;{description}&lt;/p&gt;
+        &lt;div className=<i>"mt-4 flex flex-wrap gap-2.5"</i>&gt;
+          &lt;Badge&gt;{category}&lt;/Badge&gt;
+          &lt;Badge variant=<i>"success"</i> icon={ArrowDown}&gt;
+            {downloads}
+          &lt;/Badge&gt;
+          {scanned &amp;&amp; (
+            &lt;Badge icon={ShieldCheck} iconClass=<i>"text-brand"</i>&gt;
+              Scanned by NVIDIA SkillSpector
+            &lt;/Badge&gt;
+          )}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+  )
+}</pre></div></div></article><article class="case" id="CardGrid"><h3>Card grid</h3><div class="two"><div><p>Two equal columns with the same gap in both directions.</p><div class="demo" data-demo="CardGrid"></div><ul><li>Use <code>grid</code> when rows and columns must line up, and <code>flex</code> when you have one line of things.</li><li><code>xl:grid-cols-2</code> means two columns from 1280 px. Below that you get one, without extra code.</li><li>Padding belongs to <code>main</code> and the gap to the grid. The cards have no margins, so you can use them anywhere.</li></ul><p><b>In React:</b> Three results from one component: a grid, a list or a message. Always design the empty state. People will see it.</p><p class="try"><b>Your turn:</b> Show three columns on very wide screens, with <code>2xl:grid-cols-3</code>.</p></div><div class="code"><div class="file"><span>CardGrid.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> ComponentCard <b>from</b> <i>'./ComponentCard'</i>
+
+<b>export</b> <b>default</b> <b>function</b> CardGrid({ items, view }) {
+  <b>if</b> (items.length === 0) {
+    <b>return</b> &lt;p className=<i>"py-20 text-center text-soft"</i>&gt;Nothing matches. Try another search.&lt;/p&gt;
+  }
+
+  <b>return</b> (
+    &lt;div className={<i>`grid gap-6 ${view === 'grid' ? 'xl:grid-cols-2' : ''}`</i>}&gt;
+      {items.map((item) =&gt; (
+        &lt;ComponentCard key={item.id} {...item} /&gt;
+      ))}
+    &lt;/div&gt;
+  )
+}</pre></div></div></article></div></section>
+<section class="band" id="react"><div class="in">
+<h2>State lives at the top, clicks travel up</h2>
+<div class="two" style="margin-top:20px"><div>
+<p>The search field is in the toolbar, but the cards need its value. When two components need the same value, put it in their closest shared parent. Here that is <code>App</code>.</p>
+<ol class="steps"><li>You type in <code>SearchInput</code>. It calls <code>onChange</code>.</li><li><code>Toolbar</code> passes the change up to <code>App</code>.</li><li><code>App</code> calls <code>setFilters</code>, and React renders again.</li><li><code>visible</code> is worked out again, and <code>CardGrid</code> gets the new list.</li></ol>
+<p>Notice that <code>visible</code> is not state. If you can calculate a value from state, calculate it. A second copy can get out of step with the first.</p>
+<p><code>{ ...filters, ...change }</code> makes a new object. React compares objects by identity, so if you change the old one, it sees no difference and does not update the screen.</p>
+</div><div class="code"><div class="file"><span>src/App.jsx</span><button data-copy>Copy</button></div><pre><b>import</b> { useEffect, useRef, useState } <b>from</b> <i>'react'</i>
+<b>import</b> CardGrid <b>from</b> <i>'./components/CardGrid'</i>
+<b>import</b> Sidebar <b>from</b> <i>'./components/Sidebar'</i>
+<b>import</b> Toolbar <b>from</b> <i>'./components/Toolbar'</i>
+<b>import</b> Topbar <b>from</b> <i>'./components/Topbar'</i>
+<b>import</b> { components } <b>from</b> <i>'./data'</i>
+
+<b>const</b> isDesktop = () =&gt; window.matchMedia(<i>'(min-width: 1024px)'</i>).matches
+
+<b>export</b> <b>default</b> <b>function</b> App() {
+  <b>const</b> [sidebarOpen, setSidebarOpen] = useState(isDesktop)
+  <b>const</b> [section, setSection] = useState(<i>'skills'</i>)
+  <b>const</b> [dark, setDark] = useState(false)
+  <b>const</b> [filters, setFilters] = useState({
+    query: <i>''</i>,
+    category: <i>'development'</i>,
+    scannedOnly: false,
+    sort: <i>'Most Popular'</i>,
+    view: <i>'grid'</i>,
+  })
+  <b>const</b> searchRef = useRef(null)
+
+  <u>// Cmd+K or Ctrl+K jumps to the search field</u>
+  useEffect(() =&gt; {
+    <b>function</b> onKeyDown(event) {
+      <b>if</b> ((event.metaKey || event.ctrlKey) &amp;&amp; event.key.toLowerCase() === <i>'k'</i>) {
+        event.preventDefault()
+        searchRef.current.focus()
+      }
+    }
+    window.addEventListener(<i>'keydown'</i>, onKeyDown)
+    <b>return</b> () =&gt; window.removeEventListener(<i>'keydown'</i>, onKeyDown)
+  }, [])
+
+  useEffect(() =&gt; {
+    document.documentElement.classList.toggle(<i>'dark'</i>, dark)
+  }, [dark])
+
+  <b>function</b> selectSection(id) {
+    setSection(id)
+    <b>if</b> (!isDesktop()) setSidebarOpen(false)
+  }
+
+  <u>// Not state: worked out again from state on every render</u>
+  <b>const</b> visible = components
+    .filter((item) =&gt; item.type === section)
+    .filter((item) =&gt; filters.category === <i>'all'</i> || item.category === filters.category)
+    .filter((item) =&gt; !filters.scannedOnly || item.scanned)
+    .filter((item) =&gt; item.name.toLowerCase().includes(filters.query.trim().toLowerCase()))
+    .sort((a, b) =&gt;
+      filters.sort === <i>'Name'</i> ? a.name.localeCompare(b.name) : b.downloads - a.downloads,
+    )
+
+  <b>return</b> (
+    &lt;div className=<i>"flex h-dvh overflow-hidden bg-surface font-sans text-ink"</i>&gt;
+      &lt;Sidebar
+        open={sidebarOpen}
+        active={section}
+        onSelect={selectSection}
+        onClose={() =&gt; setSidebarOpen(false)}
+      /&gt;
+      &lt;div className=<i>"flex min-w-0 flex-1 flex-col"</i>&gt;
+        &lt;Topbar
+          sidebarOpen={sidebarOpen}
+          onOpenSidebar={() =&gt; setSidebarOpen(true)}
+          onSearch={() =&gt; searchRef.current.focus()}
+          dark={dark}
+          onToggleTheme={() =&gt; setDark(!dark)}
+        /&gt;
+        &lt;Toolbar
+          filters={filters}
+          onChange={(change) =&gt; setFilters({ ...filters, ...change })}
+          searchRef={searchRef}
+        /&gt;
+        &lt;main className=<i>"flex-1 overflow-y-auto p-4 lg:p-7"</i>&gt;
+          &lt;CardGrid items={visible} view={filters.view} /&gt;
+        &lt;/main&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  )
+}</pre></div></div>
+</div></section>
+<section class="band mut" id="start"><div class="in">
+<h2>Build it yourself in this order</h2>
+<div class="two" style="margin-top:20px"><ol class="steps">
+<li><b>Boxes only.</b> Type the skeleton and give each box a different background. Check that only the cards scroll.</li>
+<li><b>Colours.</b> Add <code>index.css</code> and replace the test backgrounds.</li>
+<li><b>One card</b> with fixed text. Then move the text into props.</li>
+<li><b>The grid.</b> Put the items in <code>data.js</code> and use <code>map</code>.</li>
+<li><b>The sidebar,</b> starting with one menu item.</li>
+<li><b>Toolbar and top bar,</b> only the look.</li>
+<li><b>State.</b> Connect search first, then category, sort, view and theme.</li>
+<li><b>Phone version.</b> Make the window narrow and fix what breaks.</li>
+</ol><div><div class="file"><span>Terminal</span><button data-copy>Copy</button></div><pre>npm create vite@latest ai-templates -- --template react
+cd ai-templates
+npm install
+npm install tailwindcss @tailwindcss/vite lucide-react
+npm run dev</pre>
+<div class="file" style="margin-top:20px"><span>vite.config.js</span><button data-copy>Copy</button></div><pre><b>import</b> tailwindcss <b>from</b> <i>'@tailwindcss/vite'</i>
+<b>import</b> react <b>from</b> <i>'@vitejs/plugin-react'</i>
+<b>import</b> { defineConfig } <b>from</b> <i>'vite'</i>
+
+<b>export</b> <b>default</b> defineConfig({
+  plugins: [react(), tailwindcss()],
+})</pre>
+<p>Type the code instead of pasting it. When something looks wrong, right click it, choose Inspect, and switch classes off as you did here.</p>
+<p class="small">I left out the small floating icon at the right edge of your screenshot, because it looks like a browser extension. Card texts beyond the ones you can read in the screenshot are sample data.</p></div></div>
+</div></section>
+</main>
+<script>{
+const D={"css":"/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */\n@layer properties {\n  @supports (((-webkit-hyphens: none)) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {\n    *, :before, :after, ::backdrop {\n      --tw-translate-x: 0;\n      --tw-translate-y: 0;\n      --tw-translate-z: 0;\n      --tw-space-y-reverse: 0;\n      --tw-divide-x-reverse: 0;\n      --tw-border-style: solid;\n      --tw-leading: initial;\n      --tw-font-weight: initial;\n      --tw-tracking: initial;\n      --tw-shadow: 0 0 #0000;\n      --tw-shadow-color: initial;\n      --tw-shadow-alpha: 100%;\n      --tw-inset-shadow: 0 0 #0000;\n      --tw-inset-shadow-color: initial;\n      --tw-inset-shadow-alpha: 100%;\n      --tw-ring-color: initial;\n      --tw-ring-shadow: 0 0 #0000;\n      --tw-inset-ring-color: initial;\n      --tw-inset-ring-shadow: 0 0 #0000;\n      --tw-ring-inset: initial;\n      --tw-ring-offset-width: 0px;\n      --tw-ring-offset-color: #fff;\n      --tw-ring-offset-shadow: 0 0 #0000;\n      --tw-blur: initial;\n      --tw-brightness: initial;\n      --tw-contrast: initial;\n      --tw-grayscale: initial;\n      --tw-hue-rotate: initial;\n      --tw-invert: initial;\n      --tw-opacity: initial;\n      --tw-saturate: initial;\n      --tw-sepia: initial;\n      --tw-drop-shadow: initial;\n      --tw-drop-shadow-color: initial;\n      --tw-drop-shadow-alpha: 100%;\n      --tw-drop-shadow-size: initial;\n      --tw-content: \"\";\n      --tw-scale-x: 1;\n      --tw-scale-y: 1;\n      --tw-scale-z: 1;\n    }\n  }\n}\n\n@layer theme {\n  :root, :host {\n    --color-amber-50: oklch(98.7% .022 95.277);\n    --color-amber-200: oklch(92.4% .12 95.746);\n    --color-amber-500: oklch(76.9% .188 70.08);\n    --color-amber-900: oklch(41.4% .112 45.904);\n    --color-amber-950: oklch(27.9% .077 45.635);\n    --color-green-50: oklch(98.2% .018 155.826);\n    --color-green-400: oklch(79.2% .209 151.711);\n    --color-green-600: oklch(62.7% .194 149.214);\n    --color-green-700: oklch(52.7% .154 150.069);\n    --color-green-950: oklch(26.6% .065 152.934);\n    --color-black: #000;\n    --color-white: #fff;\n    --spacing: .25rem;\n    --container-md: 28rem;\n    --container-lg: 32rem;\n    --text-sm: .875rem;\n    --text-sm--line-height: calc(1.25 / .875);\n    --text-lg: 1.125rem;\n    --text-lg--line-height: calc(1.75 / 1.125);\n    --font-weight-semibold: 600;\n    --font-weight-bold: 700;\n    --tracking-wider: .05em;\n    --radius-md: .375rem;\n    --radius-lg: .5rem;\n    --default-transition-duration: .15s;\n    --default-transition-timing-function: cubic-bezier(.4, 0, .2, 1);\n    --default-font-family: \"Geist\", ui-sans-serif, system-ui, sans-serif;\n    --default-mono-font-family: \"Geist Mono\", ui-monospace, monospace;\n    --color-brand: #d57455;\n  }\n}\n\n@layer base {\n  *, :after, :before, ::backdrop {\n    box-sizing: border-box;\n    border: 0 solid;\n    margin: 0;\n    padding: 0;\n  }\n\n  ::file-selector-button {\n    box-sizing: border-box;\n    border: 0 solid;\n    margin: 0;\n    padding: 0;\n  }\n\n  html, :host {\n    -webkit-text-size-adjust: 100%;\n    tab-size: 4;\n    line-height: 1.5;\n    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\");\n    font-feature-settings: var(--default-font-feature-settings, normal);\n    font-variation-settings: var(--default-font-variation-settings, normal);\n    -webkit-tap-highlight-color: transparent;\n  }\n\n  hr {\n    height: 0;\n    color: inherit;\n    border-top-width: 1px;\n  }\n\n  abbr:where([title]) {\n    -webkit-text-decoration: underline dotted;\n    text-decoration: underline dotted;\n  }\n\n  h1, h2, h3, h4, h5, h6 {\n    font-size: inherit;\n    font-weight: inherit;\n  }\n\n  a {\n    color: inherit;\n    -webkit-text-decoration: inherit;\n    -webkit-text-decoration: inherit;\n    -webkit-text-decoration: inherit;\n    text-decoration: inherit;\n  }\n\n  b, strong {\n    font-weight: bolder;\n  }\n\n  code, kbd, samp, pre {\n    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace);\n    font-feature-settings: var(--default-mono-font-feature-settings, normal);\n    font-variation-settings: var(--default-mono-font-variation-settings, normal);\n    font-size: 1em;\n  }\n\n  small {\n    font-size: 80%;\n  }\n\n  sub, sup {\n    vertical-align: baseline;\n    font-size: 75%;\n    line-height: 0;\n    position: relative;\n  }\n\n  sub {\n    bottom: -.25em;\n  }\n\n  sup {\n    top: -.5em;\n  }\n\n  table {\n    text-indent: 0;\n    border-color: inherit;\n    border-collapse: collapse;\n  }\n\n  :-moz-focusring:where(:not(iframe)) {\n    outline: auto;\n  }\n\n  progress {\n    vertical-align: baseline;\n  }\n\n  summary {\n    display: list-item;\n  }\n\n  ol, ul, menu {\n    list-style: none;\n  }\n\n  img, svg, video, canvas, audio, iframe, embed, object {\n    vertical-align: middle;\n    display: block;\n  }\n\n  img, video {\n    max-width: 100%;\n    height: auto;\n  }\n\n  button, input, select, optgroup, textarea {\n    font: inherit;\n    font-feature-settings: inherit;\n    font-variation-settings: inherit;\n    letter-spacing: inherit;\n    color: inherit;\n    opacity: 1;\n    background-color: #0000;\n    border-radius: 0;\n  }\n\n  ::file-selector-button {\n    font: inherit;\n    font-feature-settings: inherit;\n    font-variation-settings: inherit;\n    letter-spacing: inherit;\n    color: inherit;\n    opacity: 1;\n    background-color: #0000;\n    border-radius: 0;\n  }\n\n  :where(select:is([multiple], [size])) optgroup {\n    font-weight: bolder;\n  }\n\n  :where(select:is([multiple], [size])) optgroup option {\n    padding-inline-start: 20px;\n  }\n\n  ::file-selector-button {\n    margin-inline-end: 4px;\n  }\n\n  ::placeholder {\n    opacity: 1;\n  }\n\n  @supports (not ((-webkit-appearance: -apple-pay-button))) or (contain-intrinsic-size: 1px) {\n    ::placeholder {\n      color: currentColor;\n    }\n\n    @supports (color: color-mix(in lab, red, red)) {\n      ::placeholder {\n        color: color-mix(in oklab, currentcolor 50%, transparent);\n      }\n    }\n  }\n\n  textarea {\n    resize: vertical;\n  }\n\n  ::-webkit-search-decoration {\n    -webkit-appearance: none;\n  }\n\n  ::-webkit-date-and-time-value {\n    min-height: 1lh;\n    text-align: inherit;\n  }\n\n  ::-webkit-datetime-edit {\n    display: inline-flex;\n  }\n\n  ::-webkit-datetime-edit-fields-wrapper {\n    padding: 0;\n  }\n\n  ::-webkit-datetime-edit {\n    padding-block: 0;\n  }\n\n  ::-webkit-datetime-edit-year-field {\n    padding-block: 0;\n  }\n\n  ::-webkit-datetime-edit-month-field {\n    padding-block: 0;\n  }\n\n  ::-webkit-datetime-edit-day-field {\n    padding-block: 0;\n  }\n\n  ::-webkit-datetime-edit-hour-field {\n    padding-block: 0;\n  }\n\n  ::-webkit-datetime-edit-minute-field {\n    padding-block: 0;\n  }\n\n  ::-webkit-datetime-edit-second-field {\n    padding-block: 0;\n  }\n\n  ::-webkit-datetime-edit-millisecond-field {\n    padding-block: 0;\n  }\n\n  ::-webkit-datetime-edit-meridiem-field {\n    padding-block: 0;\n  }\n\n  ::-webkit-calendar-picker-indicator {\n    line-height: 1;\n  }\n\n  :-moz-ui-invalid {\n    box-shadow: none;\n  }\n\n  button, input:where([type=\"button\"], [type=\"reset\"], [type=\"submit\"]) {\n    appearance: button;\n  }\n\n  ::file-selector-button {\n    appearance: button;\n  }\n\n  ::-webkit-inner-spin-button {\n    height: auto;\n  }\n\n  ::-webkit-outer-spin-button {\n    height: auto;\n  }\n\n  [hidden]:where(:not([hidden=\"until-found\"])) {\n    display: none !important;\n  }\n}\n\n@layer components;\n\n@layer utilities {\n  .pointer-events-none {\n    pointer-events: none;\n  }\n\n  .invisible {\n    visibility: hidden;\n  }\n\n  .visible {\n    visibility: visible;\n  }\n\n  .sr-only {\n    clip-path: inset(50%);\n    white-space: nowrap;\n    border-width: 0;\n    width: 1px;\n    height: 1px;\n    margin: -1px;\n    padding: 0;\n    position: absolute;\n    overflow: hidden;\n  }\n\n  .absolute {\n    position: absolute;\n  }\n\n  .fixed {\n    position: fixed;\n  }\n\n  .relative {\n    position: relative;\n  }\n\n  .inset-0 {\n    inset: 0;\n  }\n\n  .inset-y-0 {\n    inset-block: 0;\n  }\n\n  .top-1\\/2 {\n    top: 50%;\n  }\n\n  .right-3 {\n    right: calc(var(--spacing) * 3);\n  }\n\n  .left-0 {\n    left: 0;\n  }\n\n  .left-4 {\n    left: calc(var(--spacing) * 4);\n  }\n\n  .z-10 {\n    z-index: 10;\n  }\n\n  .z-20 {\n    z-index: 20;\n  }\n\n  .mt-1 {\n    margin-top: var(--spacing);\n  }\n\n  .mt-4 {\n    margin-top: calc(var(--spacing) * 4);\n  }\n\n  .mb-3 {\n    margin-bottom: calc(var(--spacing) * 3);\n  }\n\n  .ml-auto {\n    margin-left: auto;\n  }\n\n  .line-clamp-2 {\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    display: -webkit-box;\n    overflow: hidden;\n  }\n\n  .block {\n    display: block;\n  }\n\n  .flex {\n    display: flex;\n  }\n\n  .grid {\n    display: grid;\n  }\n\n  .hidden {\n    display: none;\n  }\n\n  .inline-flex {\n    display: inline-flex;\n  }\n\n  .table {\n    display: table;\n  }\n\n  .size-2 {\n    width: calc(var(--spacing) * 2);\n    height: calc(var(--spacing) * 2);\n  }\n\n  .size-3\\.5 {\n    width: calc(var(--spacing) * 3.5);\n    height: calc(var(--spacing) * 3.5);\n  }\n\n  .size-4 {\n    width: calc(var(--spacing) * 4);\n    height: calc(var(--spacing) * 4);\n  }\n\n  .size-5 {\n    width: calc(var(--spacing) * 5);\n    height: calc(var(--spacing) * 5);\n  }\n\n  .size-6 {\n    width: calc(var(--spacing) * 6);\n    height: calc(var(--spacing) * 6);\n  }\n\n  .size-9 {\n    width: calc(var(--spacing) * 9);\n    height: calc(var(--spacing) * 9);\n  }\n\n  .size-10 {\n    width: calc(var(--spacing) * 10);\n    height: calc(var(--spacing) * 10);\n  }\n\n  .size-11 {\n    width: calc(var(--spacing) * 11);\n    height: calc(var(--spacing) * 11);\n  }\n\n  .size-12 {\n    width: calc(var(--spacing) * 12);\n    height: calc(var(--spacing) * 12);\n  }\n\n  .h-11 {\n    height: calc(var(--spacing) * 11);\n  }\n\n  .h-12 {\n    height: calc(var(--spacing) * 12);\n  }\n\n  .h-16 {\n    height: calc(var(--spacing) * 16);\n  }\n\n  .h-18 {\n    height: calc(var(--spacing) * 18);\n  }\n\n  .h-dvh {\n    height: 100dvh;\n  }\n\n  .h-screen {\n    height: 100vh;\n  }\n\n  .w-10 {\n    width: calc(var(--spacing) * 10);\n  }\n\n  .w-36 {\n    width: calc(var(--spacing) * 36);\n  }\n\n  .w-44 {\n    width: calc(var(--spacing) * 44);\n  }\n\n  .w-48 {\n    width: calc(var(--spacing) * 48);\n  }\n\n  .w-56 {\n    width: calc(var(--spacing) * 56);\n  }\n\n  .w-60 {\n    width: calc(var(--spacing) * 60);\n  }\n\n  .w-65 {\n    width: calc(var(--spacing) * 65);\n  }\n\n  .w-full {\n    width: 100%;\n  }\n\n  .max-w-lg {\n    max-width: var(--container-lg);\n  }\n\n  .max-w-md {\n    max-width: var(--container-md);\n  }\n\n  .min-w-0 {\n    min-width: 0;\n  }\n\n  .min-w-full {\n    min-width: 100%;\n  }\n\n  .flex-1 {\n    flex: 1;\n  }\n\n  .shrink-0 {\n    flex-shrink: 0;\n  }\n\n  .grow {\n    flex-grow: 1;\n  }\n\n  .-translate-x-full {\n    --tw-translate-x: -100%;\n    translate: var(--tw-translate-x) var(--tw-translate-y);\n  }\n\n  .-translate-y-1\\/2 {\n    --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);\n    translate: var(--tw-translate-x) var(--tw-translate-y);\n  }\n\n  .appearance-none {\n    appearance: none;\n  }\n\n  .grid-cols-2 {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n\n  .flex-col {\n    flex-direction: column;\n  }\n\n  .flex-wrap {\n    flex-wrap: wrap;\n  }\n\n  .place-items-center {\n    place-items: center;\n  }\n\n  .items-center {\n    align-items: center;\n  }\n\n  .justify-between {\n    justify-content: space-between;\n  }\n\n  .gap-1 {\n    gap: var(--spacing);\n  }\n\n  .gap-1\\.5 {\n    gap: calc(var(--spacing) * 1.5);\n  }\n\n  .gap-2 {\n    gap: calc(var(--spacing) * 2);\n  }\n\n  .gap-2\\.5 {\n    gap: calc(var(--spacing) * 2.5);\n  }\n\n  .gap-3 {\n    gap: calc(var(--spacing) * 3);\n  }\n\n  .gap-4 {\n    gap: calc(var(--spacing) * 4);\n  }\n\n  .gap-6 {\n    gap: calc(var(--spacing) * 6);\n  }\n\n  :where(.space-y-1 > :not(:last-child)) {\n    --tw-space-y-reverse: 0;\n    margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));\n    margin-block-end: calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)));\n  }\n\n  :where(.divide-x > :not(:last-child)) {\n    --tw-divide-x-reverse: 0;\n    border-inline-style: var(--tw-border-style);\n    border-inline-start-width: calc(1px * var(--tw-divide-x-reverse));\n    border-inline-end-width: calc(1px * calc(1 - var(--tw-divide-x-reverse)));\n  }\n\n  :where(.divide-line > :not(:last-child)) {\n    border-color: var(--line);\n  }\n\n  .truncate {\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    overflow: hidden;\n  }\n\n  .overflow-hidden {\n    overflow: hidden;\n  }\n\n  .overflow-y-auto {\n    overflow-y: auto;\n  }\n\n  .rounded {\n    border-radius: .25rem;\n  }\n\n  .rounded-full {\n    border-radius: 2147483647px;\n  }\n\n  .rounded-lg {\n    border-radius: var(--radius-lg);\n  }\n\n  .rounded-md {\n    border-radius: var(--radius-md);\n  }\n\n  .border {\n    border-style: var(--tw-border-style);\n    border-width: 1px;\n  }\n\n  .border-t {\n    border-top-style: var(--tw-border-style);\n    border-top-width: 1px;\n  }\n\n  .border-r {\n    border-right-style: var(--tw-border-style);\n    border-right-width: 1px;\n  }\n\n  .border-b {\n    border-bottom-style: var(--tw-border-style);\n    border-bottom-width: 1px;\n  }\n\n  .border-amber-200 {\n    border-color: var(--color-amber-200);\n  }\n\n  .border-brand {\n    border-color: #d57455;\n  }\n\n  .border-brand\\/50 {\n    border-color: oklab(66.1918% .101638 .0806337 / .5);\n  }\n\n  .border-green-600 {\n    border-color: var(--color-green-600);\n  }\n\n  .border-line {\n    border-color: var(--line);\n  }\n\n  .border-transparent {\n    border-color: #0000;\n  }\n\n  .bg-amber-50 {\n    background-color: var(--color-amber-50);\n  }\n\n  .bg-black\\/40 {\n    background-color: #0006;\n  }\n\n  @supports (color: color-mix(in lab, red, red)) {\n    .bg-black\\/40 {\n      background-color: color-mix(in oklab, var(--color-black) 40%, transparent);\n    }\n  }\n\n  .bg-brand {\n    background-color: #d57455;\n  }\n\n  .bg-green-50 {\n    background-color: var(--color-green-50);\n  }\n\n  .bg-line {\n    background-color: var(--line);\n  }\n\n  .bg-muted {\n    background-color: var(--muted);\n  }\n\n  .bg-surface {\n    background-color: var(--surface);\n  }\n\n  .bg-white\\/80 {\n    background-color: #fffc;\n  }\n\n  @supports (color: color-mix(in lab, red, red)) {\n    .bg-white\\/80 {\n      background-color: color-mix(in oklab, var(--color-white) 80%, transparent);\n    }\n  }\n\n  .fill-current {\n    fill: currentColor;\n  }\n\n  .p-1 {\n    padding: var(--spacing);\n  }\n\n  .p-3 {\n    padding: calc(var(--spacing) * 3);\n  }\n\n  .p-4 {\n    padding: calc(var(--spacing) * 4);\n  }\n\n  .p-6 {\n    padding: calc(var(--spacing) * 6);\n  }\n\n  .px-2 {\n    padding-inline: calc(var(--spacing) * 2);\n  }\n\n  .px-2\\.5 {\n    padding-inline: calc(var(--spacing) * 2.5);\n  }\n\n  .px-3 {\n    padding-inline: calc(var(--spacing) * 3);\n  }\n\n  .px-4 {\n    padding-inline: calc(var(--spacing) * 4);\n  }\n\n  .px-6 {\n    padding-inline: calc(var(--spacing) * 6);\n  }\n\n  .py-0\\.5 {\n    padding-block: calc(var(--spacing) * .5);\n  }\n\n  .py-1 {\n    padding-block: var(--spacing);\n  }\n\n  .py-4 {\n    padding-block: calc(var(--spacing) * 4);\n  }\n\n  .py-5 {\n    padding-block: calc(var(--spacing) * 5);\n  }\n\n  .py-20 {\n    padding-block: calc(var(--spacing) * 20);\n  }\n\n  .pr-4 {\n    padding-right: calc(var(--spacing) * 4);\n  }\n\n  .pr-10 {\n    padding-right: calc(var(--spacing) * 10);\n  }\n\n  .pl-4 {\n    padding-left: calc(var(--spacing) * 4);\n  }\n\n  .pl-12 {\n    padding-left: calc(var(--spacing) * 12);\n  }\n\n  .text-center {\n    text-align: center;\n  }\n\n  .font-mono {\n    font-family: Geist Mono, ui-monospace, monospace;\n  }\n\n  .font-sans {\n    font-family: Geist, ui-sans-serif, system-ui, sans-serif;\n  }\n\n  .text-lg {\n    font-size: var(--text-lg);\n    line-height: var(--tw-leading, var(--text-lg--line-height));\n  }\n\n  .text-sm {\n    font-size: var(--text-sm);\n    line-height: var(--tw-leading, var(--text-sm--line-height));\n  }\n\n  .leading-6 {\n    --tw-leading: calc(var(--spacing) * 6);\n    line-height: calc(var(--spacing) * 6);\n  }\n\n  .leading-8 {\n    --tw-leading: calc(var(--spacing) * 8);\n    line-height: calc(var(--spacing) * 8);\n  }\n\n  .font-bold {\n    --tw-font-weight: var(--font-weight-bold);\n    font-weight: var(--font-weight-bold);\n  }\n\n  .font-semibold {\n    --tw-font-weight: var(--font-weight-semibold);\n    font-weight: var(--font-weight-semibold);\n  }\n\n  .tracking-wider {\n    --tw-tracking: var(--tracking-wider);\n    letter-spacing: var(--tracking-wider);\n  }\n\n  .text-amber-500 {\n    color: var(--color-amber-500);\n  }\n\n  .text-black {\n    color: var(--color-black);\n  }\n\n  .text-brand {\n    color: #d57455;\n  }\n\n  .text-green-700 {\n    color: var(--color-green-700);\n  }\n\n  .text-ink {\n    color: var(--ink);\n  }\n\n  .text-soft {\n    color: var(--soft);\n  }\n\n  .text-white {\n    color: var(--color-white);\n  }\n\n  .uppercase {\n    text-transform: uppercase;\n  }\n\n  .accent-brand {\n    accent-color: #d57455;\n  }\n\n  .shadow, .shadow-sm {\n    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, #0000001a), 0 1px 2px -1px var(--tw-shadow-color, #0000001a);\n    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);\n  }\n\n  .filter {\n    filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );\n  }\n\n  .transition {\n    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;\n    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));\n    transition-duration: var(--tw-duration, var(--default-transition-duration));\n  }\n\n  .transition-colors {\n    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;\n    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));\n    transition-duration: var(--tw-duration, var(--default-transition-duration));\n  }\n\n  .transition-transform {\n    transition-property: transform, translate, scale, rotate;\n    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));\n    transition-duration: var(--tw-duration, var(--default-transition-duration));\n  }\n\n  .outline-none {\n    --tw-outline-style: none;\n    outline-style: none;\n  }\n\n  .not-first\\:border-t:not(:first-child) {\n    border-top-style: var(--tw-border-style);\n    border-top-width: 1px;\n  }\n\n  .placeholder\\:text-soft::placeholder {\n    color: var(--soft);\n  }\n\n  .before\\:absolute:before {\n    content: var(--tw-content);\n    position: absolute;\n  }\n\n  .before\\:inset-y-2:before {\n    content: var(--tw-content);\n    inset-block: calc(var(--spacing) * 2);\n  }\n\n  .before\\:left-0:before {\n    content: var(--tw-content);\n    left: 0;\n  }\n\n  .before\\:w-1:before {\n    content: var(--tw-content);\n    width: var(--spacing);\n  }\n\n  .before\\:rounded-r:before {\n    content: var(--tw-content);\n    border-top-right-radius: .25rem;\n    border-bottom-right-radius: .25rem;\n  }\n\n  .before\\:bg-brand:before {\n    content: var(--tw-content);\n    background-color: #d57455;\n  }\n\n  @media (hover: hover) {\n    .hover\\:border-brand\\/50:hover {\n      border-color: oklab(66.1918% .101638 .0806337 / .5);\n    }\n\n    .hover\\:bg-muted:hover {\n      background-color: var(--muted);\n    }\n\n    .hover\\:text-ink:hover {\n      color: var(--ink);\n    }\n\n    .hover\\:brightness-95:hover {\n      --tw-brightness: brightness(95%);\n      filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );\n    }\n  }\n\n  .focus\\:border-brand:focus {\n    border-color: #d57455;\n  }\n\n  .focus\\:ring-3:focus {\n    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);\n    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);\n  }\n\n  .focus\\:ring-brand\\/25:focus {\n    --tw-ring-color: oklab(66.1918% .101638 .0806337 / .25);\n  }\n\n  .active\\:scale-95:active {\n    --tw-scale-x: 95%;\n    --tw-scale-y: 95%;\n    --tw-scale-z: 95%;\n    scale: var(--tw-scale-x) var(--tw-scale-y);\n  }\n\n  @media not all and (min-width: 40rem) {\n    .max-sm\\:flex-1 {\n      flex: 1;\n    }\n\n    .max-sm\\:basis-40 {\n      flex-basis: calc(var(--spacing) * 40);\n    }\n  }\n\n  @media (min-width: 40rem) {\n    .sm\\:flex {\n      display: flex;\n    }\n\n    .sm\\:inline {\n      display: inline;\n    }\n\n    .sm\\:min-w-60 {\n      min-width: calc(var(--spacing) * 60);\n    }\n\n    .sm\\:gap-5 {\n      gap: calc(var(--spacing) * 5);\n    }\n\n    :where(.sm\\:divide-x > :not(:last-child)) {\n      --tw-divide-x-reverse: 0;\n      border-inline-style: var(--tw-border-style);\n      border-inline-start-width: calc(1px * var(--tw-divide-x-reverse));\n      border-inline-end-width: calc(1px * calc(1 - var(--tw-divide-x-reverse)));\n    }\n\n    .sm\\:p-6 {\n      padding: calc(var(--spacing) * 6);\n    }\n  }\n\n  @media (min-width: 64rem) {\n    .lg\\:static {\n      position: static;\n    }\n\n    .lg\\:hidden {\n      display: none;\n    }\n\n    .lg\\:p-7 {\n      padding: calc(var(--spacing) * 7);\n    }\n\n    .lg\\:px-7 {\n      padding-inline: calc(var(--spacing) * 7);\n    }\n  }\n\n  @media (min-width: 80rem) {\n    .xl\\:grid-cols-2 {\n      grid-template-columns: repeat(2, minmax(0, 1fr));\n    }\n  }\n\n  @media (min-width: 96rem) {\n    .\\32 xl\\:grid-cols-3 {\n      grid-template-columns: repeat(3, minmax(0, 1fr));\n    }\n  }\n\n  .dark\\:border-amber-900:where(.dark, .dark *) {\n    border-color: var(--color-amber-900);\n  }\n\n  .dark\\:border-green-700:where(.dark, .dark *) {\n    border-color: var(--color-green-700);\n  }\n\n  .dark\\:bg-amber-950:where(.dark, .dark *) {\n    background-color: var(--color-amber-950);\n  }\n\n  .dark\\:bg-green-950:where(.dark, .dark *) {\n    background-color: var(--color-green-950);\n  }\n\n  .dark\\:text-green-400:where(.dark, .dark *) {\n    color: var(--color-green-400);\n  }\n}\n\n:host {\n  --surface: #fff;\n  --muted: #f4f4f5;\n  --line: #e4e4e7;\n  --ink: #0a0a0a;\n  --soft: #52525b;\n}\n\n.dark {\n  --surface: #0f0f10;\n  --muted: #1c1c1f;\n  --line: #2e2e33;\n  --ink: #fafafa;\n  --soft: #a1a1aa;\n}\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n.root{font-family:Geist,system-ui,sans-serif;color:var(--ink)}\n.root>.h-dvh,.root .h-dvh{height:100%}.root:has(>.h-dvh),.root:has(>.overflow-hidden){height:100%}.xl\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}","demos":{"layout":{"h":["\u003cdiv class=\"flex h-dvh overflow-hidden bg-surface font-sans text-sm text-ink\">\u003caside data-box=\"sidebar\" class=\"flex w-36 shrink-0 flex-col border-r border-line bg-muted\">\u003cdiv class=\"shrink-0 border-b border-line p-3 font-semibold\">Brand\u003c/div>\u003cnav class=\"flex-1 overflow-y-auto p-3 leading-8\">Skills\u003cbr/>Agents\u003cbr/>Commands\u003c/nav>\u003cdiv class=\"shrink-0 border-t border-line p-3\">Sign In\u003c/div>\u003c/aside>\u003cdiv class=\"flex min-w-0 flex-1 flex-col\">\u003cheader class=\"shrink-0 border-b border-line p-3\">Top bar\u003c/header>\u003cdiv class=\"shrink-0 border-b border-line bg-brand p-3 text-black\">Toolbar\u003c/div>\u003cmain class=\"flex-1 overflow-y-auto p-3\">\u003cp class=\"mb-3 truncate font-semibold\">One very long title that does not fit on a small screen, so it has to be cut with three dots at the end of the line\u003c/p>\u003cdiv class=\"grid grid-cols-2 gap-3\">\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 1\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 2\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 3\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 4\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 5\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 6\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 7\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 8\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 9\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 10\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 11\u003c/div>\u003cdiv class=\"h-18 rounded border border-line bg-muted p-3\">Card 12\u003c/div>\u003c/div>\u003c/main>\u003c/div>\u003c/div>"],"t":[["flex",0,"The sidebar and the right column stack. A plain div puts its children one under another.",0,"whole app"],["h-dvh",0,"The app is now as tall as its content. Scroll the window: the sidebar and the top bar scroll away too.",0,"whole app"],["flex-1",0,"The links take only the height they need, so Sign In jumps up. flex-1 means \"take all the space that is left\".",0,"menu"],["flex-col",1,"The top bar, toolbar and cards stand side by side. flex makes a row unless you add flex-col.",0,"right column"],["min-w-0",0,"The long title pushes the column past the right edge. A flex child refuses to be narrower than its content until min-w-0 allows it.",0,"right column"],["overflow-y-auto",1,"The cards are cut off and you cannot scroll to the rest. The page is locked, so this box must scroll instead.",0,"cards area"]],"s":["Default"]},"BrandHeader":{"h":["\u003cdiv class=\"w-65 border-r border-line\">\u003cdiv class=\"flex h-18 shrink-0 items-center gap-3 border-b border-line px-4\">\u003cspan class=\"grid size-10 place-items-center rounded-lg border border-line bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid size-5\" aria-hidden=\"true\">\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\">\u003c/rect>\u003c/svg>\u003c/span>\u003cspan class=\"font-semibold\">AI Templates\u003c/span>\u003cbutton type=\"button\" aria-label=\"Close sidebar\" class=\"ml-auto grid size-9 place-items-center rounded-md text-soft hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevrons-left size-5\" aria-hidden=\"true\">\u003cpath d=\"m11 17-5-5 5-5\">\u003c/path>\u003cpath d=\"m18 17-5-5 5-5\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>\u003c/div>"],"t":[["ml-auto",0,"The button slides back next to the name."],["items-center",0,"The logo, name and button stick to the top of the row."],["place-items-center",0,"The logo icon falls into the top left corner of its square."]],"s":["Default"]},"NavSection":{"h":["\u003cdiv class=\"w-65 border-r border-line\">\u003cnav class=\"px-3\">\u003csection class=\"border-line py-5 not-first:border-t\">\u003ch2 class=\"mb-3 px-3 font-mono text-sm font-semibold tracking-wider text-soft uppercase\">Workplace\u003c/h2>\u003cul class=\"space-y-1\">\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-folder size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">My Components\u003c/span>\u003c/button>\u003c/li>\u003c/ul>\u003c/section>\u003csection class=\"border-line py-5 not-first:border-t\">\u003ch2 class=\"mb-3 px-3 font-mono text-sm font-semibold tracking-wider text-soft uppercase\">Browse\u003c/h2>\u003cul class=\"space-y-1\">\u003cli>\u003cbutton type=\"button\" aria-current=\"page\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-brand/50 bg-muted font-semibold before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r before:bg-brand\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Skills\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">1036\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M12 8V4H8\">\u003c/path>\u003crect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\">\u003c/rect>\u003cpath d=\"M2 14h2\">\u003c/path>\u003cpath d=\"M20 14h2\">\u003c/path>\u003cpath d=\"M15 13v2\">\u003c/path>\u003cpath d=\"M9 13v2\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Agents\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">424\u003c/span>\u003c/button>\u003c/li>\u003c/ul>\u003c/section>\u003c/nav>\u003c/div>"],"t":[["not-first:border-t",1,"The dividing line disappears."],["uppercase",0,"The first heading shows the text as it was written."],["space-y-1",1,"The items in the second list touch each other."]],"s":["Two sections"]},"NavItem":{"h":["\u003cul class=\"w-60\">\u003cli>\u003cbutton type=\"button\" aria-current=\"page\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-brand/50 bg-muted font-semibold before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r before:bg-brand\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Skills\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">1036\u003c/span>\u003c/button>\u003c/li>\u003c/ul>","\u003cul class=\"w-60\">\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M12 8V4H8\">\u003c/path>\u003crect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\">\u003c/rect>\u003cpath d=\"M2 14h2\">\u003c/path>\u003cpath d=\"M20 14h2\">\u003c/path>\u003cpath d=\"M15 13v2\">\u003c/path>\u003cpath d=\"M9 13v2\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Agents\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">424\u003c/span>\u003c/button>\u003c/li>\u003c/ul>","\u003cul class=\"w-60\">\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-settings size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\">\u003c/path>\u003ccircle cx=\"12\" cy=\"12\" r=\"3\">\u003c/circle>\u003c/svg>\u003cspan class=\"truncate\">My settings\u003c/span>\u003c/button>\u003c/li>\u003c/ul>"],"t":[["relative",0,"The stripe escapes from the button and stretches along the preview box."],["ml-auto",0,"The count moves next to the label."],["w-full",0,"The button is only as wide as its content."]],"s":["active","not active","no count"]},"SignInLink":{"h":["\u003cdiv class=\"w-65 border-r border-line\">\u003ca href=\"#signin\" class=\"flex h-16 shrink-0 items-center gap-3 border-t border-line px-6 text-soft hover:text-ink\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-user size-5\" aria-hidden=\"true\">\u003cpath d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\">\u003c/path>\u003ccircle cx=\"12\" cy=\"7\" r=\"4\">\u003c/circle>\u003c/svg>Sign In\u003c/a>\u003c/div>"],"t":[["items-center",0,"The icon and text go to the top of the row."],["gap-3",0,"The icon touches the text."],["border-t",0,"The line above it disappears."]],"s":["Default"]},"Sidebar":{"h":["\u003cdiv class=\"flex h-dvh\">\u003cdiv class=\"fixed inset-0 z-10 bg-black/40 lg:hidden\">\u003c/div>\u003caside class=\"fixed inset-y-0 left-0 z-20 flex w-65 shrink-0 flex-col border-r border-line bg-surface transition-transform lg:static \">\u003cdiv class=\"flex h-18 shrink-0 items-center gap-3 border-b border-line px-4\">\u003cspan class=\"grid size-10 place-items-center rounded-lg border border-line bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid size-5\" aria-hidden=\"true\">\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\">\u003c/rect>\u003c/svg>\u003c/span>\u003cspan class=\"font-semibold\">AI Templates\u003c/span>\u003cbutton type=\"button\" aria-label=\"Close sidebar\" class=\"ml-auto grid size-9 place-items-center rounded-md text-soft hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevrons-left size-5\" aria-hidden=\"true\">\u003cpath d=\"m11 17-5-5 5-5\">\u003c/path>\u003cpath d=\"m18 17-5-5 5-5\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>\u003cnav class=\"flex-1 overflow-y-auto px-3\">\u003csection class=\"border-line py-5 not-first:border-t\">\u003ch2 class=\"mb-3 px-3 font-mono text-sm font-semibold tracking-wider text-soft uppercase\">Workplace\u003c/h2>\u003cul class=\"space-y-1\">\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-folder size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">My Components\u003c/span>\u003c/button>\u003c/li>\u003c/ul>\u003c/section>\u003csection class=\"border-line py-5 not-first:border-t\">\u003ch2 class=\"mb-3 px-3 font-mono text-sm font-semibold tracking-wider text-soft uppercase\">Browse\u003c/h2>\u003cul class=\"space-y-1\">\u003cli>\u003cbutton type=\"button\" aria-current=\"page\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-brand/50 bg-muted font-semibold before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r before:bg-brand\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Skills\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">1036\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M12 8V4H8\">\u003c/path>\u003crect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\">\u003c/rect>\u003cpath d=\"M2 14h2\">\u003c/path>\u003cpath d=\"M20 14h2\">\u003c/path>\u003cpath d=\"M15 13v2\">\u003c/path>\u003cpath d=\"M9 13v2\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Agents\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">424\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-terminal size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M12 19h8\">\u003c/path>\u003cpath d=\"m4 17 6-6-6-6\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Commands\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">288\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-settings size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\">\u003c/path>\u003ccircle cx=\"12\" cy=\"12\" r=\"3\">\u003c/circle>\u003c/svg>\u003cspan class=\"truncate\">Settings\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">90\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-link-horizontal lucide-link-2 size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M9 17H7A5 5 0 0 1 7 7h2\">\u003c/path>\u003cpath d=\"M15 7h2a5 5 0 1 1 0 10h-2\">\u003c/path>\u003cline x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\">\u003c/line>\u003c/svg>\u003cspan class=\"truncate\">Hooks\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">66\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-cloud-download lucide-download-cloud size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M12 21v-8\">\u003c/path>\u003cpath d=\"M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742\">\u003c/path>\u003cpath d=\"m9 18 3 3 3-3\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">MCPs\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">200\u003c/span>\u003c/button>\u003c/li>\u003c/ul>\u003c/section>\u003c/nav>\u003ca href=\"#signin\" class=\"flex h-16 shrink-0 items-center gap-3 border-t border-line px-6 text-soft hover:text-ink\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-user size-5\" aria-hidden=\"true\">\u003cpath d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\">\u003c/path>\u003ccircle cx=\"12\" cy=\"7\" r=\"4\">\u003c/circle>\u003c/svg>Sign In\u003c/a>\u003c/aside>\u003cp class=\"p-6 text-soft\">Page content\u003c/p>\u003c/div>","\u003cdiv class=\"flex h-dvh\">\u003caside class=\"fixed inset-y-0 left-0 z-20 flex w-65 shrink-0 flex-col border-r border-line bg-surface transition-transform lg:static invisible -translate-x-full lg:hidden\">\u003cdiv class=\"flex h-18 shrink-0 items-center gap-3 border-b border-line px-4\">\u003cspan class=\"grid size-10 place-items-center rounded-lg border border-line bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid size-5\" aria-hidden=\"true\">\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\">\u003c/rect>\u003c/svg>\u003c/span>\u003cspan class=\"font-semibold\">AI Templates\u003c/span>\u003cbutton type=\"button\" aria-label=\"Close sidebar\" class=\"ml-auto grid size-9 place-items-center rounded-md text-soft hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevrons-left size-5\" aria-hidden=\"true\">\u003cpath d=\"m11 17-5-5 5-5\">\u003c/path>\u003cpath d=\"m18 17-5-5 5-5\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>\u003cnav class=\"flex-1 overflow-y-auto px-3\">\u003csection class=\"border-line py-5 not-first:border-t\">\u003ch2 class=\"mb-3 px-3 font-mono text-sm font-semibold tracking-wider text-soft uppercase\">Workplace\u003c/h2>\u003cul class=\"space-y-1\">\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-folder size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">My Components\u003c/span>\u003c/button>\u003c/li>\u003c/ul>\u003c/section>\u003csection class=\"border-line py-5 not-first:border-t\">\u003ch2 class=\"mb-3 px-3 font-mono text-sm font-semibold tracking-wider text-soft uppercase\">Browse\u003c/h2>\u003cul class=\"space-y-1\">\u003cli>\u003cbutton type=\"button\" aria-current=\"page\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-brand/50 bg-muted font-semibold before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r before:bg-brand\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Skills\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">1036\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bot size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M12 8V4H8\">\u003c/path>\u003crect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\">\u003c/rect>\u003cpath d=\"M2 14h2\">\u003c/path>\u003cpath d=\"M20 14h2\">\u003c/path>\u003cpath d=\"M15 13v2\">\u003c/path>\u003cpath d=\"M9 13v2\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Agents\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">424\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-terminal size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M12 19h8\">\u003c/path>\u003cpath d=\"m4 17 6-6-6-6\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">Commands\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">288\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-settings size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\">\u003c/path>\u003ccircle cx=\"12\" cy=\"12\" r=\"3\">\u003c/circle>\u003c/svg>\u003cspan class=\"truncate\">Settings\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">90\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-link-horizontal lucide-link-2 size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M9 17H7A5 5 0 0 1 7 7h2\">\u003c/path>\u003cpath d=\"M15 7h2a5 5 0 1 1 0 10h-2\">\u003c/path>\u003cline x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\">\u003c/line>\u003c/svg>\u003cspan class=\"truncate\">Hooks\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">66\u003c/span>\u003c/button>\u003c/li>\u003cli>\u003cbutton type=\"button\" class=\"relative flex h-12 w-full items-center gap-3 rounded-md border px-3 font-mono border-transparent hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-cloud-download lucide-download-cloud size-5 shrink-0 text-soft\" aria-hidden=\"true\">\u003cpath d=\"M12 21v-8\">\u003c/path>\u003cpath d=\"M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742\">\u003c/path>\u003cpath d=\"m9 18 3 3 3-3\">\u003c/path>\u003c/svg>\u003cspan class=\"truncate\">MCPs\u003c/span>\u003cspan class=\"ml-auto rounded border border-line bg-muted px-2 py-0.5 text-sm font-semibold text-soft\">200\u003c/span>\u003c/button>\u003c/li>\u003c/ul>\u003c/section>\u003c/nav>\u003ca href=\"#signin\" class=\"flex h-16 shrink-0 items-center gap-3 border-t border-line px-6 text-soft hover:text-ink\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-user size-5\" aria-hidden=\"true\">\u003cpath d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\">\u003c/path>\u003ccircle cx=\"12\" cy=\"7\" r=\"4\">\u003c/circle>\u003c/svg>Sign In\u003c/a>\u003c/aside>\u003cp class=\"p-6 text-soft\">Page content\u003c/p>\u003c/div>"],"t":[["overflow-y-auto",0,"The menu cannot scroll any more. It pushes the Sign In link out of the box.",0],["border-r",0,"The line between the sidebar and the page disappears.",0],["w-65",0,"The sidebar takes its width from its content.",0]],"s":["open","closed"],"tall":1},"CommandSearch":{"h":["\u003cdiv class=\"w-60\">\u003cbutton type=\"button\" class=\"flex h-12 w-full max-w-lg min-w-0 items-center gap-3 rounded-md border border-line px-4 font-mono text-soft hover:bg-muted\">\u003cspan class=\"font-bold text-brand\">&gt;\u003c/span>\u003cspan class=\"truncate\">Search components...\u003c/span>\u003ckbd class=\"ml-auto shrink-0 rounded border border-line bg-muted px-2 py-0.5 text-sm\">⌘ K\u003c/kbd>\u003c/button>\u003c/div>","\u003cbutton type=\"button\" class=\"flex h-12 w-full max-w-lg min-w-0 items-center gap-3 rounded-md border border-line px-4 font-mono text-soft hover:bg-muted\">\u003cspan class=\"font-bold text-brand\">&gt;\u003c/span>\u003cspan class=\"truncate\">Search components...\u003c/span>\u003ckbd class=\"ml-auto shrink-0 rounded border border-line bg-muted px-2 py-0.5 text-sm\">⌘ K\u003c/kbd>\u003c/button>"],"t":[["truncate",0,"The text breaks onto a second line.",0],["shrink-0",0,"The ⌘K hint gets squeezed as well.",0],["font-bold",0,"The orange prompt sign gets thinner.",0]],"s":["narrow","wide"]},"GithubButton":{"h":["\u003cdiv class=\"flex\">\u003ca href=\"https://github.com\" target=\"_blank\" rel=\"noreferrer\" class=\"flex h-11 shrink-0 items-center divide-line rounded-md border border-line font-mono font-semibold text-soft hover:bg-muted sm:divide-x\">\u003cspan class=\"flex items-center gap-2 px-3\">\u003csvg viewBox=\"0 0 16 16\" class=\"size-5 fill-current\" role=\"img\" aria-label=\"GitHub\">\u003cpath d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z\">\u003c/path>\u003c/svg>\u003cspan class=\"hidden sm:inline\">GitHub\u003c/span>\u003c/span>\u003cspan class=\"hidden items-center gap-1 px-3 sm:flex\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-star size-4 fill-current\" aria-hidden=\"true\">\u003cpath d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\">\u003c/path>\u003c/svg>35.2k\u003c/span>\u003c/a>\u003c/div>"],"t":[["fill-current",1,"The star is only an outline."],["items-center",0,"The parts stretch, so the line between them gets as tall as the button."],["border",0,"The frame around the button disappears."]],"s":["Default"]},"ThemeToggle":{"h":["\u003cdiv class=\"flex items-center justify-between rounded-lg border border-line bg-surface p-3 text-ink\">\u003cspan>Light theme\u003c/span>\u003cbutton type=\"button\" aria-label=\"Use dark theme\" class=\"grid size-11 shrink-0 place-items-center rounded-md hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sun size-6\" aria-hidden=\"true\">\u003ccircle cx=\"12\" cy=\"12\" r=\"4\">\u003c/circle>\u003cpath d=\"M12 2v2\">\u003c/path>\u003cpath d=\"M12 20v2\">\u003c/path>\u003cpath d=\"m4.93 4.93 1.41 1.41\">\u003c/path>\u003cpath d=\"m17.66 17.66 1.41 1.41\">\u003c/path>\u003cpath d=\"M2 12h2\">\u003c/path>\u003cpath d=\"M20 12h2\">\u003c/path>\u003cpath d=\"m6.34 17.66-1.41 1.41\">\u003c/path>\u003cpath d=\"m19.07 4.93-1.41 1.41\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>","\u003cdiv class=\"dark flex items-center justify-between rounded-lg border border-line bg-surface p-3 text-ink\">\u003cspan>Dark theme\u003c/span>\u003cbutton type=\"button\" aria-label=\"Use light theme\" class=\"grid size-11 shrink-0 place-items-center rounded-md hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-moon size-6\" aria-hidden=\"true\">\u003cpath d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>"],"t":[["place-items-center",0,"The icon moves to the corner of its button."],["bg-surface",0,"The box loses its own background. On a light page, its light text becomes almost invisible.",1]],"s":["light","dark"],"light":1},"Topbar":{"h":["\u003cheader class=\"flex h-16 shrink-0 items-center gap-3 border-b border-line px-4 lg:px-7\">\u003cbutton type=\"button\" class=\"flex h-12 w-full max-w-lg min-w-0 items-center gap-3 rounded-md border border-line px-4 font-mono text-soft hover:bg-muted\">\u003cspan class=\"font-bold text-brand\">&gt;\u003c/span>\u003cspan class=\"truncate\">Search components...\u003c/span>\u003ckbd class=\"ml-auto shrink-0 rounded border border-line bg-muted px-2 py-0.5 text-sm\">⌘ K\u003c/kbd>\u003c/button>\u003cdiv class=\"ml-auto flex items-center gap-2\">\u003ca href=\"https://github.com\" target=\"_blank\" rel=\"noreferrer\" class=\"flex h-11 shrink-0 items-center divide-line rounded-md border border-line font-mono font-semibold text-soft hover:bg-muted sm:divide-x\">\u003cspan class=\"flex items-center gap-2 px-3\">\u003csvg viewBox=\"0 0 16 16\" class=\"size-5 fill-current\" role=\"img\" aria-label=\"GitHub\">\u003cpath d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z\">\u003c/path>\u003c/svg>\u003cspan class=\"hidden sm:inline\">GitHub\u003c/span>\u003c/span>\u003cspan class=\"hidden items-center gap-1 px-3 sm:flex\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-star size-4 fill-current\" aria-hidden=\"true\">\u003cpath d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\">\u003c/path>\u003c/svg>35.2k\u003c/span>\u003c/a>\u003cbutton type=\"button\" aria-label=\"Use dark theme\" class=\"grid size-11 shrink-0 place-items-center rounded-md hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sun size-6\" aria-hidden=\"true\">\u003ccircle cx=\"12\" cy=\"12\" r=\"4\">\u003c/circle>\u003cpath d=\"M12 2v2\">\u003c/path>\u003cpath d=\"M12 20v2\">\u003c/path>\u003cpath d=\"m4.93 4.93 1.41 1.41\">\u003c/path>\u003cpath d=\"m17.66 17.66 1.41 1.41\">\u003c/path>\u003cpath d=\"M2 12h2\">\u003c/path>\u003cpath d=\"M20 12h2\">\u003c/path>\u003cpath d=\"m6.34 17.66-1.41 1.41\">\u003c/path>\u003cpath d=\"m19.07 4.93-1.41 1.41\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>\u003c/header>","\u003cheader class=\"flex h-16 shrink-0 items-center gap-3 border-b border-line px-4 lg:px-7\">\u003cbutton type=\"button\" aria-label=\"Open sidebar\" class=\"grid size-11 shrink-0 place-items-center rounded-md hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-menu size-6\" aria-hidden=\"true\">\u003cpath d=\"M4 5h16\">\u003c/path>\u003cpath d=\"M4 12h16\">\u003c/path>\u003cpath d=\"M4 19h16\">\u003c/path>\u003c/svg>\u003c/button>\u003cbutton type=\"button\" class=\"flex h-12 w-full max-w-lg min-w-0 items-center gap-3 rounded-md border border-line px-4 font-mono text-soft hover:bg-muted\">\u003cspan class=\"font-bold text-brand\">&gt;\u003c/span>\u003cspan class=\"truncate\">Search components...\u003c/span>\u003ckbd class=\"ml-auto shrink-0 rounded border border-line bg-muted px-2 py-0.5 text-sm\">⌘ K\u003c/kbd>\u003c/button>\u003cdiv class=\"ml-auto flex items-center gap-2\">\u003ca href=\"https://github.com\" target=\"_blank\" rel=\"noreferrer\" class=\"flex h-11 shrink-0 items-center divide-line rounded-md border border-line font-mono font-semibold text-soft hover:bg-muted sm:divide-x\">\u003cspan class=\"flex items-center gap-2 px-3\">\u003csvg viewBox=\"0 0 16 16\" class=\"size-5 fill-current\" role=\"img\" aria-label=\"GitHub\">\u003cpath d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z\">\u003c/path>\u003c/svg>\u003cspan class=\"hidden sm:inline\">GitHub\u003c/span>\u003c/span>\u003cspan class=\"hidden items-center gap-1 px-3 sm:flex\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-star size-4 fill-current\" aria-hidden=\"true\">\u003cpath d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\">\u003c/path>\u003c/svg>35.2k\u003c/span>\u003c/a>\u003cbutton type=\"button\" aria-label=\"Use dark theme\" class=\"grid size-11 shrink-0 place-items-center rounded-md hover:bg-muted\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sun size-6\" aria-hidden=\"true\">\u003ccircle cx=\"12\" cy=\"12\" r=\"4\">\u003c/circle>\u003cpath d=\"M12 2v2\">\u003c/path>\u003cpath d=\"M12 20v2\">\u003c/path>\u003cpath d=\"m4.93 4.93 1.41 1.41\">\u003c/path>\u003cpath d=\"m17.66 17.66 1.41 1.41\">\u003c/path>\u003cpath d=\"M2 12h2\">\u003c/path>\u003cpath d=\"M20 12h2\">\u003c/path>\u003cpath d=\"m6.34 17.66-1.41 1.41\">\u003c/path>\u003cpath d=\"m19.07 4.93-1.41 1.41\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>\u003c/header>"],"t":[["gap-3",0,"The search touches its neighbours.",1],["border-b",0,"The line under the bar disappears.",0],["items-center",0,"The search box jumps to the top. The two buttons stay, because their own wrapper centres them.",0]],"s":["sidebar open","sidebar closed"]},"SearchInput":{"h":["\u003cdiv class=\"flex\">\u003clabel class=\"relative block min-w-full flex-1 sm:min-w-60\">\u003cspan class=\"sr-only\">Search components\u003c/span>\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-soft\" aria-hidden=\"true\">\u003cpath d=\"m21 21-4.34-4.34\">\u003c/path>\u003ccircle cx=\"11\" cy=\"11\" r=\"8\">\u003c/circle>\u003c/svg>\u003cinput type=\"search\" placeholder=\"Search components...\" class=\"h-12 w-full rounded-lg border border-line bg-muted pr-4 pl-12 outline-none placeholder:text-soft focus:border-brand focus:ring-3 focus:ring-brand/25\" value=\"\"/>\u003c/label>\u003c/div>","\u003cdiv class=\"flex\">\u003clabel class=\"relative block min-w-full flex-1 sm:min-w-60\">\u003cspan class=\"sr-only\">Search components\u003c/span>\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-soft\" aria-hidden=\"true\">\u003cpath d=\"m21 21-4.34-4.34\">\u003c/path>\u003ccircle cx=\"11\" cy=\"11\" r=\"8\">\u003c/circle>\u003c/svg>\u003cinput type=\"search\" placeholder=\"Search components...\" class=\"h-12 w-full rounded-lg border border-line bg-muted pr-4 pl-12 outline-none placeholder:text-soft focus:border-brand focus:ring-3 focus:ring-brand/25\" value=\"graphql\"/>\u003c/label>\u003c/div>"],"t":[["absolute",0,"The icon goes back into the page flow and pushes the field down."],["pl-12",0,"The text slides under the icon."],["-translate-y-1/2",0,"The icon sits too low: its top edge is on the middle line."]],"s":["empty","with text"]},"Select":{"h":["\u003cdiv class=\"relative w-56\">\u003cselect aria-label=\"Category\" class=\"h-12 w-full appearance-none rounded-lg border border-line bg-muted pr-10 pl-4 font-mono outline-none focus:border-brand focus:ring-3 focus:ring-brand/25\">\u003coption>all\u003c/option>\u003coption selected=\"\">development\u003c/option>\u003coption>design\u003c/option>\u003coption>testing\u003c/option>\u003c/select>\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-soft\" aria-hidden=\"true\">\u003cpath d=\"m6 9 6 6 6-6\">\u003c/path>\u003c/svg>\u003c/div>"],"t":[["appearance-none",0,"The browser’s own arrow comes back, so there are two."],["absolute",0,"The arrow drops below the field."],["w-full",0,"The field shrinks to fit its options and leaves the arrow behind."]],"s":["Default"]},"FiltersButton":{"h":["\u003cdiv class=\"flex\">\u003cbutton type=\"button\" aria-expanded=\"false\" class=\"flex h-12 items-center gap-2 rounded-md bg-brand px-4 font-mono font-semibold text-white transition hover:brightness-95 active:scale-95\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sliders-vertical lucide-sliders size-4\" aria-hidden=\"true\">\u003cpath d=\"M10 8h4\">\u003c/path>\u003cpath d=\"M12 21v-9\">\u003c/path>\u003cpath d=\"M12 8V3\">\u003c/path>\u003cpath d=\"M17 16h4\">\u003c/path>\u003cpath d=\"M19 12V3\">\u003c/path>\u003cpath d=\"M19 21v-5\">\u003c/path>\u003cpath d=\"M3 14h4\">\u003c/path>\u003cpath d=\"M5 10V3\">\u003c/path>\u003cpath d=\"M5 21v-7\">\u003c/path>\u003c/svg>Filters\u003cspan class=\"size-2 rounded-full bg-white/80\">\u003c/span>\u003c/button>\u003c/div>","\u003cdiv class=\"flex\">\u003cbutton type=\"button\" aria-expanded=\"false\" class=\"flex h-12 items-center gap-2 rounded-md bg-brand px-4 font-mono font-semibold text-white transition hover:brightness-95 active:scale-95\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sliders-vertical lucide-sliders size-4\" aria-hidden=\"true\">\u003cpath d=\"M10 8h4\">\u003c/path>\u003cpath d=\"M12 21v-9\">\u003c/path>\u003cpath d=\"M12 8V3\">\u003c/path>\u003cpath d=\"M17 16h4\">\u003c/path>\u003cpath d=\"M19 12V3\">\u003c/path>\u003cpath d=\"M19 21v-5\">\u003c/path>\u003cpath d=\"M3 14h4\">\u003c/path>\u003cpath d=\"M5 10V3\">\u003c/path>\u003cpath d=\"M5 21v-7\">\u003c/path>\u003c/svg>Filters\u003c/button>\u003c/div>"],"t":[["gap-2",0,"The icon, text and dot touch.",0],["rounded-full",0,"The dot becomes a square.",0],["items-center",0,"The content sticks to the top.",0]],"s":["filter on","filter off"]},"ViewToggle":{"h":["\u003cdiv class=\"flex\">\u003cdiv class=\"flex h-12 gap-1 rounded-lg border border-line bg-muted p-1\">\u003cbutton type=\"button\" aria-label=\"Grid view\" aria-pressed=\"true\" class=\"grid w-10 place-items-center rounded-md bg-line shadow-sm\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid size-5\" aria-hidden=\"true\">\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\">\u003c/rect>\u003c/svg>\u003c/button>\u003cbutton type=\"button\" aria-label=\"List view\" aria-pressed=\"false\" class=\"grid w-10 place-items-center rounded-md text-soft hover:text-ink\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-menu size-5\" aria-hidden=\"true\">\u003cpath d=\"M4 5h16\">\u003c/path>\u003cpath d=\"M4 12h16\">\u003c/path>\u003cpath d=\"M4 19h16\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>\u003c/div>","\u003cdiv class=\"flex\">\u003cdiv class=\"flex h-12 gap-1 rounded-lg border border-line bg-muted p-1\">\u003cbutton type=\"button\" aria-label=\"Grid view\" aria-pressed=\"false\" class=\"grid w-10 place-items-center rounded-md text-soft hover:text-ink\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid size-5\" aria-hidden=\"true\">\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\">\u003c/rect>\u003c/svg>\u003c/button>\u003cbutton type=\"button\" aria-label=\"List view\" aria-pressed=\"true\" class=\"grid w-10 place-items-center rounded-md bg-line shadow-sm\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-menu size-5\" aria-hidden=\"true\">\u003cpath d=\"M4 5h16\">\u003c/path>\u003cpath d=\"M4 12h16\">\u003c/path>\u003cpath d=\"M4 19h16\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>\u003c/div>"],"t":[["flex",1,"The buttons stack and get squashed into half the height each."],["p-1",0,"The selected button touches the edges."],["shadow-sm",0,"The selected button looks flat. The shadow is small, so look closely."]],"s":["grid","list"]},"Toolbar":{"h":["\u003cdiv class=\"shrink-0 border-b border-line px-4 py-4 lg:px-7\">\u003cdiv class=\"flex flex-wrap items-center gap-3\">\u003clabel class=\"relative block min-w-full flex-1 sm:min-w-60\">\u003cspan class=\"sr-only\">Search components\u003c/span>\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-soft\" aria-hidden=\"true\">\u003cpath d=\"m21 21-4.34-4.34\">\u003c/path>\u003ccircle cx=\"11\" cy=\"11\" r=\"8\">\u003c/circle>\u003c/svg>\u003cinput type=\"search\" placeholder=\"Search components...\" class=\"h-12 w-full rounded-lg border border-line bg-muted pr-4 pl-12 outline-none placeholder:text-soft focus:border-brand focus:ring-3 focus:ring-brand/25\" value=\"\"/>\u003c/label>\u003cdiv class=\"relative w-48 max-sm:flex-1 max-sm:basis-40\">\u003cselect aria-label=\"Category\" class=\"h-12 w-full appearance-none rounded-lg border border-line bg-muted pr-10 pl-4 font-mono outline-none focus:border-brand focus:ring-3 focus:ring-brand/25\">\u003coption>all\u003c/option>\u003coption selected=\"\">development\u003c/option>\u003coption>design\u003c/option>\u003coption>testing\u003c/option>\u003c/select>\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-soft\" aria-hidden=\"true\">\u003cpath d=\"m6 9 6 6 6-6\">\u003c/path>\u003c/svg>\u003c/div>\u003cbutton type=\"button\" aria-expanded=\"false\" class=\"flex h-12 items-center gap-2 rounded-md bg-brand px-4 font-mono font-semibold text-white transition hover:brightness-95 active:scale-95\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sliders-vertical lucide-sliders size-4\" aria-hidden=\"true\">\u003cpath d=\"M10 8h4\">\u003c/path>\u003cpath d=\"M12 21v-9\">\u003c/path>\u003cpath d=\"M12 8V3\">\u003c/path>\u003cpath d=\"M17 16h4\">\u003c/path>\u003cpath d=\"M19 12V3\">\u003c/path>\u003cpath d=\"M19 21v-5\">\u003c/path>\u003cpath d=\"M3 14h4\">\u003c/path>\u003cpath d=\"M5 10V3\">\u003c/path>\u003cpath d=\"M5 21v-7\">\u003c/path>\u003c/svg>Filters\u003c/button>\u003cdiv class=\"flex h-12 gap-1 rounded-lg border border-line bg-muted p-1\">\u003cbutton type=\"button\" aria-label=\"Grid view\" aria-pressed=\"true\" class=\"grid w-10 place-items-center rounded-md bg-line shadow-sm\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid size-5\" aria-hidden=\"true\">\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\">\u003c/rect>\u003crect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\">\u003c/rect>\u003c/svg>\u003c/button>\u003cbutton type=\"button\" aria-label=\"List view\" aria-pressed=\"false\" class=\"grid w-10 place-items-center rounded-md text-soft hover:text-ink\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-menu size-5\" aria-hidden=\"true\">\u003cpath d=\"M4 5h16\">\u003c/path>\u003cpath d=\"M4 12h16\">\u003c/path>\u003cpath d=\"M4 19h16\">\u003c/path>\u003c/svg>\u003c/button>\u003c/div>\u003cdiv class=\"flex items-center gap-3\">\u003cspan class=\"hidden text-sm text-soft sm:inline\">Sort by\u003c/span>\u003cdiv class=\"relative w-44\">\u003cselect aria-label=\"Sort by\" class=\"h-12 w-full appearance-none rounded-lg border border-line bg-muted pr-10 pl-4 font-mono outline-none focus:border-brand focus:ring-3 focus:ring-brand/25\">\u003coption selected=\"\">Most Popular\u003c/option>\u003coption>Name\u003c/option>\u003c/select>\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-soft\" aria-hidden=\"true\">\u003cpath d=\"m6 9 6 6 6-6\">\u003c/path>\u003c/svg>\u003c/div>\u003c/div>\u003c/div>\u003c/div>"],"t":[["flex-wrap",0,"Everything is forced onto one line and runs out of the box."],["gap-3",0,"All the controls touch."]],"s":["Default"]},"Badge":{"h":["\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>144\u003c/span>","\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>","\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>"],"t":[["inline-flex",0,"The icon and the text break onto separate lines.",0],["rounded-full",0,"The green pill gets square corners.",0],["gap-1.5",0,"The arrow touches the number.",0]],"s":["success","neutral","with icon"]},"ComponentCard":{"h":["\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Nodejs Backend Patterns\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Comprehensive guidance for building scalable, maintainable, and production-ready Node.js backend applications with Express and Fastify.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>144\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>","\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Nodejs Backend Patterns For Very Large Teams And Products\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Comprehensive guidance for building scalable, maintainable, and production-ready Node.js backend applications with Express and Fastify.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>144\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>","\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Nodejs Backend Patterns\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Comprehensive guidance for building scalable, maintainable, and production-ready Node.js backend applications with Express and Fastify.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>144\u003c/span>\u003c/div>\u003c/div>\u003c/article>"],"t":[["shrink-0",0,"The icon box gets squeezed by the text.",0],["min-w-0",0,"The long title pushes out of the card.",1],["line-clamp-2",0,"The whole description is shown.",0],["flex-wrap",0,"The badges are squeezed into one line.",0]],"s":["normal","long title","not scanned"]},"CardGrid":{"h":["\u003cdiv class=\"grid gap-6 xl:grid-cols-2\">\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Nodejs Backend Patterns\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Comprehensive guidance for building scalable, maintainable, and production-ready Node.js backend applications with Express and Fastify.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>144\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">E2e Testing Patterns\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Build reliable, fast, and maintainable end-to-end test suites that provide confidence to ship code quickly and catch regressions early.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>142\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Cloud Devops\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Cloud infrastructure and DevOps workflow covering AWS, Azure, GCP, Kubernetes, Terraform, CI/CD, monitoring, and incident response.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>136\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Graphql\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">GraphQL gives clients exactly the data they need - no more, no less. One endpoint, typed schema, and introspection built in.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>136\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>\u003c/div>","\u003cdiv class=\"grid gap-6 \">\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Nodejs Backend Patterns\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Comprehensive guidance for building scalable, maintainable, and production-ready Node.js backend applications with Express and Fastify.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>144\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">E2e Testing Patterns\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Build reliable, fast, and maintainable end-to-end test suites that provide confidence to ship code quickly and catch regressions early.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>142\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Cloud Devops\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">Cloud infrastructure and DevOps workflow covering AWS, Azure, GCP, Kubernetes, Terraform, CI/CD, monitoring, and incident response.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>136\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>\u003carticle class=\"flex gap-4 rounded-lg border border-line p-4 transition-colors hover:border-brand/50 sm:gap-5 sm:p-6\">\u003cspan class=\"grid size-12 shrink-0 place-items-center rounded border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-900 dark:bg-amber-950\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers lucide-layers-3 size-6\" aria-hidden=\"true\">\u003cpath d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\">\u003c/path>\u003cpath d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\">\u003c/path>\u003cpath d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\">\u003c/path>\u003c/svg>\u003c/span>\u003cdiv class=\"min-w-0\">\u003ch3 class=\"truncate font-mono text-lg font-semibold\">Graphql\u003c/h3>\u003cp class=\"mt-1 line-clamp-2 max-w-md text-sm leading-6 text-soft\">GraphQL gives clients exactly the data they need - no more, no less. One endpoint, typed schema, and introspection built in.\u003c/p>\u003cdiv class=\"mt-4 flex flex-wrap gap-2.5\">\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">development\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded-full border-green-600 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down size-3.5 shrink-0\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>136\u003c/span>\u003cspan class=\"inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-sm font-semibold rounded border-line bg-muted text-soft\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check size-3.5 shrink-0 text-brand\" aria-hidden=\"true\">\u003cpath d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\">\u003c/path>\u003cpath d=\"m9 12 2 2 4-4\">\u003c/path>\u003c/svg>Scanned by NVIDIA SkillSpector\u003c/span>\u003c/div>\u003c/div>\u003c/article>\u003c/div>","\u003cp class=\"py-20 text-center text-soft\">Nothing matches. Try another search.\u003c/p>"],"t":[["xl:grid-cols-2",0,"One column. This is what a small screen gets.",0],["gap-6",0,"The cards touch each other.",0]],"s":["grid","list","empty"],"zoom":0.55,"note":"This preview always acts like a wide screen."}}},$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const css=new CSSStyleSheet();css.replaceSync(D.css);
+const night=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+const redraw=[];
+for(const el of $$('[data-demo]')){
+  const k=el.dataset.demo,d=D.demos[k],off=new Set();let st=0,last='';
+  el.innerHTML=`<div class="box ${k=='layout'||d.tall?'':'pad'}" tabindex="0" role="group" aria-label="Preview"></div><div class="ctl">${d.s.length>1?`<p>Try it with different props:</p><div class="row seg" role="group" aria-label="Props" style="margin-bottom:14px">${d.s.map((s,i)=>`<button data-s="${i}">${s}</button>`).join('')}</div>`:''}<p>${k=='layout'?'This small window acts as the screen. ':''}Click a class to switch it off:</p><div class="row chips">${d.t.map((t,i)=>`<button data-t="${i}">${t[0]}${t[4]?` <span>on ${t[4]}</span>`:''}</button>`).join('')}</div><p class="say" aria-live="polite"></p>${d.note?`<p class="small" style="margin:0">${d.note}</p>`:''}</div>`;
+  const box=$('.box',el),root=box.attachShadow({mode:'open'});root.adoptedStyleSheets=[css];
+  if(k=='layout')box.style.height='420px';if(d.tall)box.style.height='380px';
+  const draw=()=>{
+    root.innerHTML=`<div class="root ${night()&&!d.light?'dark':''}" ${d.zoom?`style="zoom:${d.zoom}"`:''}>${d.h[st]}</div>`;
+    const hit=d.t.map(t=>$$(`[class~="${t[0]}"]`,root)[t[1]]);
+    off.forEach(i=>hit[i]?.classList.remove(d.t[i][0]));
+    $$('[data-s]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==st));
+    $$('[data-t]',el).forEach(b=>b.setAttribute('aria-pressed',!off.has(+b.dataset.t)));
+    $('.say',el).textContent=last||'Everything is on. This is how it should look.';
+  };
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;
+    if(b.dataset.s){st=+b.dataset.s;last=''}
+    else if(b.dataset.t){const i=+b.dataset.t,t=d.t[i];if(off.delete(i))last=off.size?D.demos[k].t[[...off].pop()][2]:'';else{off.add(i);last=t[2];if(t[3]!=null)st=t[3]}}
+    else return;draw()});
+  draw();redraw.push(draw);
+}
+new MutationObserver(()=>redraw.forEach(f=>f())).observe(document.documentElement,{attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>redraw.forEach(f=>f()));
+for(const b of $$('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)};
+const stage=$('#stage'),fr=$('iframe',stage),wrap=stage.parentNode;let W=1440,H=720;
+const fit=()=>{const s=Math.min(1,(wrap.clientWidth-2)/W);fr.style.cssText=`width:${W}px;height:${H}px;transform:scale(${s})`;stage.style.width=W*s+2+'px';stage.style.height=H*s+'px'};
+const pick=b=>{W=+b.dataset.w;H=+b.dataset.h;$$('#sizes button').forEach(x=>x.setAttribute('aria-pressed',x==b));fit();fr.src='app.html'};
+$$('#sizes button').forEach(b=>b.onclick=()=>pick(b));
+if(wrap.clientWidth<600)pick($('[data-w="390"]'));else fit();
+const ro=new ResizeObserver(fit);ro.observe(wrap);
+}</script></body></html>
